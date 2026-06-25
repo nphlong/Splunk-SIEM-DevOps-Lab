@@ -41,6 +41,8 @@ data = json.loads(sys.argv[1])
 try:
     bastion = data["bastion_public_ip"]["value"]
     nodes = data["all_splunk_private_ips"]["value"]
+    vault_ip = data["vault_private_ip"]["value"]
+    hf_ip = data["heavy_forwarder_private_ip"]["value"]
 except KeyError as exc:
     print(f"Missing Terraform output: {exc}", file=sys.stderr)
     sys.exit(1)
@@ -52,11 +54,15 @@ if len(nodes) < 7:
 print(bastion)
 for node in nodes:
     print(node)
+print(vault_ip)
+print(hf_ip)
 PY
 )
 
 BASTION_IP="${OUTPUTS[0]}"
-NODE_IPS=("${OUTPUTS[@]:1}")
+NODE_IPS=("${OUTPUTS[@]:1:7}")
+VAULT_IP="${OUTPUTS[8]}"
+HF_IP="${OUTPUTS[9]}"
 
 cat >"$INVENTORY_PATH" <<EOF
 [manager]
@@ -77,6 +83,16 @@ manager
 indexers
 searchheads
 
+[vault]
+vault01 ansible_host=${VAULT_IP}
+
+[heavy_forwarders]
+hf01 ansible_host=${HF_IP}
+
+[collection_tier:children]
+vault
+heavy_forwarders
+
 [all:vars]
 ansible_user=ec2-user
 ansible_ssh_private_key_file=~/.ssh/id_rsa
@@ -91,7 +107,7 @@ SSH_OPTS=(
   -o UserKnownHostsFile=/dev/null
 )
 
-ssh "${SSH_OPTS[@]}" "ec2-user@$BASTION_IP" "rm -rf $REMOTE_ANSIBLE_DIR && mkdir -p $REMOTE_ANSIBLE_DIR"
+ssh "${SSH_OPTS[@]}" "ec2-user@$BASTION_IP" "rm -rf $REMOTE_ANSIBLE_DIR && mkdir -p $REMOTE_ANSIBLE_DIR/shared_keys"
 scp "${SSH_OPTS[@]}" -r "$ANSIBLE_DIR/"* "ec2-user@$BASTION_IP:$REMOTE_ANSIBLE_DIR/"
 
 echo "Copied ansible folder to bastion: ec2-user@$BASTION_IP:$REMOTE_ANSIBLE_DIR"

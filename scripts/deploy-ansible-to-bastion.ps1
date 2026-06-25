@@ -40,9 +40,17 @@ if (-not $tfOutput.bastion_public_ip.value) {
 if (-not $tfOutput.all_splunk_private_ips.value) {
   throw "Missing Terraform output: all_splunk_private_ips"
 }
+if (-not $tfOutput.vault_private_ip.value) {
+  throw "Missing Terraform output: vault_private_ip"
+}
+if (-not $tfOutput.heavy_forwarder_private_ip.value) {
+  throw "Missing Terraform output: heavy_forwarder_private_ip"
+}
 
 $BastionIp = [string]$tfOutput.bastion_public_ip.value
 $NodeIps = @($tfOutput.all_splunk_private_ips.value)
+$VaultIp = [string]$tfOutput.vault_private_ip.value
+$HfIp = [string]$tfOutput.heavy_forwarder_private_ip.value
 
 if ($NodeIps.Count -lt 7) {
   throw "Expected 7 Splunk node IPs, found $($NodeIps.Count)."
@@ -67,6 +75,16 @@ manager
 indexers
 searchheads
 
+[vault]
+vault01 ansible_host=$VaultIp
+
+[heavy_forwarders]
+hf01 ansible_host=$HfIp
+
+[collection_tier:children]
+vault
+heavy_forwarders
+
 [all:vars]
 ansible_user=ec2-user
 ansible_ssh_private_key_file=~/.ssh/id_rsa
@@ -82,7 +100,7 @@ $sshOpts = @(
   "-o", "UserKnownHostsFile=/dev/null"
 )
 
-ssh @sshOpts "ec2-user@$BastionIp" "rm -rf $RemoteAnsibleDir && mkdir -p $RemoteAnsibleDir"
+ssh @sshOpts "ec2-user@$BastionIp" "rm -rf $RemoteAnsibleDir && mkdir -p $RemoteAnsibleDir/shared_keys"
 scp @sshOpts -r "$AnsibleDir\*" "ec2-user@${BastionIp}:$RemoteAnsibleDir/"
 
 Write-Host "Copied ansible folder to bastion: ec2-user@${BastionIp}:$RemoteAnsibleDir"

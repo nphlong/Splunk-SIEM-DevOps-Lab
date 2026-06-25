@@ -1,0 +1,99 @@
+---
+- name: Check API collector stub marker
+  become: true
+  stat:
+    path: "{{ collector_marker }}"
+  register: collector_marker_stat
+
+- name: Ensure Splunk app directories exist
+  become: true
+  file:
+    path: "{{ splunk_home }}/etc/apps/{{ collector_app_name }}/{{ item }}"
+    state: directory
+    owner: splunk
+    group: splunk
+    mode: "0755"
+  loop:
+    - default
+    - local
+    - bin
+
+- name: Load Vault AppRole credentials from bastion
+  set_fact:
+    vault_approle_ini: "{{ lookup('file', vault_approle_ini_bastion) }}"
+  no_log: true
+  failed_when: vault_approle_ini | length == 0
+
+- name: Deploy Vault AppRole config on heavy forwarder
+  become: true
+  copy:
+    content: "{{ vault_approle_ini }}"
+    dest: "{{ splunk_home }}/etc/apps/{{ collector_app_name }}/local/vault_approle.ini"
+    owner: splunk
+    group: splunk
+    mode: "0600"
+  no_log: true
+  notify: Restart Splunk collector
+
+- name: Deploy collector Python script
+  become: true
+  copy:
+    src: vault_api_collector.py
+    dest: "{{ splunk_home }}/etc/apps/{{ collector_app_name }}/bin/vault_api_collector.py"
+    owner: splunk
+    group: splunk
+    mode: "0755"
+  notify: Restart Splunk collector
+
+- name: Deploy app.conf
+  become: true
+  template:
+    src: app.conf.j2
+    dest: "{{ splunk_home }}/etc/apps/{{ collector_app_name }}/default/app.conf"
+    owner: splunk
+    group: splunk
+    mode: "0644"
+  notify: Restart Splunk collector
+
+- name: Deploy inputs.conf
+  become: true
+  template:
+    src: inputs.conf.j2
+    dest: "{{ splunk_home }}/etc/apps/{{ collector_app_name }}/local/inputs.conf"
+    owner: splunk
+    group: splunk
+    mode: "0644"
+  notify: Restart Splunk collector
+
+- name: Deploy props.conf
+  become: true
+  template:
+    src: props.conf.j2
+    dest: "{{ splunk_home }}/etc/apps/{{ collector_app_name }}/local/props.conf"
+    owner: splunk
+    group: splunk
+    mode: "0644"
+  notify: Restart Splunk collector
+
+- name: Deploy transforms.conf
+  become: true
+  template:
+    src: transforms.conf.j2
+    dest: "{{ splunk_home }}/etc/apps/{{ collector_app_name }}/local/transforms.conf"
+    owner: splunk
+    group: splunk
+    mode: "0644"
+  notify: Restart Splunk collector
+
+- name: Write API collector stub marker
+  become: true
+  file:
+    path: "{{ collector_marker }}"
+    state: touch
+    owner: splunk
+    group: splunk
+    mode: "0644"
+  when: not collector_marker_stat.stat.exists
+
+- name: Ensure Splunk is restarted if collector changed
+  meta: flush_handlers

@@ -10,3 +10,15 @@ variable "splunk_ami_id" {
   type        = string
   default     = ""
 }
+
+variable "vault_version" {
+  description = "HashiCorp Vault version to install via Ansible (informational; used in group_vars)"
+  type        = string
+  default     = "1.17.2"
+}
+
+variable "vault_ami_id" {
+  description = "Optional override for Vault host AMI ID (defaults to latest Amazon Linux 2023)"
+  type        = string
+  default     = ""
+}

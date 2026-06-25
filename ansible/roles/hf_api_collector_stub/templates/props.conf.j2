@@ -1,0 +1,13 @@
+[lab:mock_api:json]
+INDEXED_EXTRACTIONS = json
+KV_MODE = none
+TIME_PREFIX = "date"\s*:\s*"
+TIME_FORMAT = %Y-%m-%d
+TRUNCATE = 999999
+SHOULD_LINEMERGE = false
+pulldown_type = true
+TRANSFORMS-mock_title = mock_title_extract
+TRANSFORMS-mock_author = mock_author_extract
+
+[lab:mock_api:json/queue]
+SHOULD_LINEMERGE = false

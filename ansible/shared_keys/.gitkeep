@@ -1,0 +1,3 @@
+ansible/shared_keys/
+shared_keys/vault-init.json
+vault-unseal*.txt

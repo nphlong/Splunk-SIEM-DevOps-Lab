@@ -1,0 +1,9 @@
+[mock_title_extract]
+REGEX = "title"\s*:\s*"(?<mock_title>[^"]+)"
+SOURCE_KEY = _raw
+DEST_KEY = mock_title
+
+[mock_author_extract]
+REGEX = "author"\s*:\s*"(?<mock_author>[^"]+)"
+SOURCE_KEY = _raw
+DEST_KEY = mock_author

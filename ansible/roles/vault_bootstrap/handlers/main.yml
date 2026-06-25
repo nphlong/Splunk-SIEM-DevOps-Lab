@@ -1,0 +1,12 @@
+---
+- name: Reload systemd for mock API
+  become: true
+  systemd:
+    daemon_reload: true
+
+- name: Restart mock API
+  become: true
+  systemd:
+    name: mock-api
+    state: restarted
+    enabled: true

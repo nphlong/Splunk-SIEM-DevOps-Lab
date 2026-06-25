@@ -1,0 +1,12 @@
+---
+- name: Reload systemd
+  become: true
+  systemd:
+    daemon_reload: true
+
+- name: Restart Vault
+  become: true
+  systemd:
+    name: vault
+    state: restarted
+    enabled: true

@@ -1,0 +1,6 @@
+---
+vault_ip: "{{ hostvars[groups['vault'][0]].ansible_host }}"
+vault_addr: "http://{{ vault_ip }}:8200"
+indexer_hosts: "{{ groups['indexers'] | map('extract', hostvars, 'ansible_host') | list }}"
+heavy_forwarder_marker: "{{ splunk_home }}/etc/.ansible_markers/heavy_forwarder_configured"
+collector_app_name: lab_vault_collector

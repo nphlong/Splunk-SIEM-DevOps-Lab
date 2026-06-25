@@ -64,9 +64,13 @@ logs/
 crash.log
 crash.*.log
 
-# ==========================================
-# 6. IDE/Editor Configs
-# ==========================================
+shared_keys/vault-init.json
+shared_keys/vault-approle-secret-id
+ansible/shared_keys/vault-init.json
+ansible/shared_keys/vault-approle-secret-id
+ansible/shared_keys/vault_approle_hf.ini
+vault-unseal*.txt
+
 .vscode/
 .idea/
 *.sublime-workspace

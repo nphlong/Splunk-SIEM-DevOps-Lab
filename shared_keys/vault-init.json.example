@@ -1,0 +1,17 @@
+{
+  "unseal_keys_b64": [
+    "REPLACE_WITH_UNSEAL_KEY_1",
+    "REPLACE_WITH_UNSEAL_KEY_2",
+    "REPLACE_WITH_UNSEAL_KEY_3",
+    "REPLACE_WITH_UNSEAL_KEY_4",
+    "REPLACE_WITH_UNSEAL_KEY_5"
+  ],
+  "unseal_keys_hex": [
+    "REPLACE_WITH_HEX_KEY_1",
+    "REPLACE_WITH_HEX_KEY_2",
+    "REPLACE_WITH_HEX_KEY_3",
+    "REPLACE_WITH_HEX_KEY_4",
+    "REPLACE_WITH_HEX_KEY_5"
+  ],
+  "root_token": "REPLACE_WITH_ROOT_TOKEN"
+}

@@ -67,6 +67,61 @@ Expected outputs include:
 - `manager_private_ip`
 - `searchhead_private_ips`
 - `indexer_private_ips`
+- `vault_private_ip`
+- `heavy_forwarder_private_ip`
+
+## HCV + Collection Tier (Heavy Forwarder)
+
+This branch extends Phase 1 with a **HashiCorp Vault** secrets tier and one **Heavy Forwarder (HF)** collection node.
+
+### Architecture addendum
+
+- **Vault** (private subnet): file storage, manual init/unseal, KV v2 + AppRole for HF
+- **Heavy Forwarder** (private subnet): pulls API config from Vault, polls an in-VPC mock JSON API, parses at source, forwards to indexers
+- **Mock API** (on Vault host, port `8080`): internal lab endpoint because private subnets have no NAT/internet egress
+
+```text
+HF --AppRole--> Vault (KV secrets)
+HF --HTTP--> Mock API (Vault:8080)
+HF --tcp/9997--> Indexers --> Search Heads
+```
+
+### Provision and configure
+
+Follow steps 1–3 below. Plays 6–9 in `ansible/site.yml` configure Vault, bootstrap secrets, the HF, and the stub collector.
+
+On first Vault init, Ansible writes unseal keys and root token to `/home/ec2-user/ansible/shared_keys/vault-init.json` on the bastion (gitignored). Treat this file as a secret.
+
+AppRole credentials for the HF are written to `/home/ec2-user/ansible/shared_keys/vault_approle_hf.ini` on the bastion during Vault bootstrap.
+
+### Validate collection tier
+
+From bastion after `site.yml` completes (allow ~60s for the scripted input interval):
+
+```bash
+cd /home/ec2-user/ansible
+ansible-playbook -i inventory.ini playbooks/validate_collection_tier.yml
+```
+
+Manual checks:
+
+```bash
+# Vault unsealed
+ansible -i inventory.ini vault -b -m shell -a "vault status"
+
+# KV secret
+ansible -i inventory.ini vault -b -m shell -a "vault kv get secret/splunk/hf/api-collector/mock"
+
+# HF collector script smoke test
+ansible -i inventory.ini heavy_forwarders -b -m shell -a "sudo -u splunk /opt/splunk/etc/apps/lab_vault_collector/bin/vault_api_collector.py"
+
+# Search on SH
+ansible -i inventory.ini searchheads -b -m shell -a "sudo /opt/splunk/bin/splunk search 'index=main sourcetype=lab:mock_api:json | head 5' -auth admin:<password>"
+```
+
+### Swapping in real API endpoints later
+
+Store per-endpoint secrets under `secret/splunk/hf/api-collector/<name>` in Vault. Point the HF collector at the new KV path via `vault_approle_hf.ini`. For public internet APIs, add a NAT gateway to the private subnet or host collectors in a subnet with egress.
 
 ## 2) Push Ansible to Bastion and Build Inventory
 
@@ -75,26 +130,26 @@ From repo root:
 ### Windows
 
 ```powershell
-.\deploy-ansible-to-bastion.ps1
+.\scripts\deploy-ansible-to-bastion.ps1
 ```
 
 Optional (also runs playbook on bastion):
 
 ```powershell
-.\deploy-ansible-to-bastion.ps1 -RunPlaybook
+.\scripts\deploy-ansible-to-bastion.ps1 -RunPlaybook
 ```
 
 ### Unix/macOS/Linux
 
 ```bash
-chmod +x ./deploy-ansible-to-bastion.sh
-./deploy-ansible-to-bastion.sh
+chmod +x ./scripts/deploy-ansible-to-bastion.sh
+./scripts/deploy-ansible-to-bastion.sh
 ```
 
 Optional (also runs playbook on bastion):
 
 ```bash
-RUN_PLAYBOOK=true ./deploy-ansible-to-bastion.sh
+RUN_PLAYBOOK=true ./scripts/deploy-ansible-to-bastion.sh
 ```
 
 What this step does:
@@ -154,7 +209,7 @@ sudo ./openvpn-install.sh client add splunk-lab
 ## Troubleshooting
 
 - `ssh` permission errors on Windows private key:
-  - Re-run `.\deploy-ansible-to-bastion.ps1` (it enforces key ACLs via `icacls`).
+  - Re-run `.\scripts\deploy-ansible-to-bastion.ps1` (it enforces key ACLs via `icacls`).
 - Terraform fails with Splunk AMI lookup returning no results:
   - Confirm your AWS account is subscribed to the Splunk Marketplace AMI in `us-east-1`.
   - Use manual override in `terraform.tfvars`:
@@ -174,3 +229,5 @@ Before long-lived usage:
 
 - Replace default admin password and shared secret values
 - Restrict bastion SSH/VPN source CIDRs from `0.0.0.0/0` to trusted IPs
+- Protect `shared_keys/vault-init.json` and `vault_approle_hf.ini` on the bastion; rotate AppRole `secret_id` for long-lived labs
+- Enable Vault TLS and restrict listener access before production-like usage

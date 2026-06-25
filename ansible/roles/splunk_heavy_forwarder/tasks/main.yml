@@ -1,0 +1,94 @@
+---
+- name: Check if admin user is ready on heavy forwarder
+  become: true
+  command: "{{ splunk_home }}/bin/splunk list user -auth admin:{{ splunk_admin_password }}"
+  register: hf_admin_user_check
+  changed_when: false
+  failed_when: false
+
+- name: Restart Splunk once to apply seeded admin user when missing
+  become: true
+  become_user: splunk
+  command: "{{ splunk_home }}/bin/splunk restart --accept-license --answer-yes --no-prompt"
+  when: hf_admin_user_check.rc != 0
+
+- name: Wait for Splunk management API after admin seed restart
+  wait_for:
+    port: 8089
+    delay: 5
+    timeout: 300
+  when: hf_admin_user_check.rc != 0
+
+- name: Check heavy forwarder configuration marker
+  become: true
+  stat:
+    path: "{{ heavy_forwarder_marker }}"
+  register: hf_config_marker
+
+- name: Ensure HF local outputs app directory exists
+  become: true
+  file:
+    path: "{{ splunk_home }}/etc/apps/hf_outputs/local"
+    state: directory
+    owner: splunk
+    group: splunk
+    mode: "0755"
+
+- name: Configure heavy forwarder outputs to indexer cluster
+  become: true
+  template:
+    src: outputs.conf.j2
+    dest: "{{ splunk_home }}/etc/apps/hf_outputs/local/outputs.conf"
+    owner: splunk
+    group: splunk
+    mode: "0644"
+  notify: Restart Splunk HF
+
+- name: Configure heavy forwarder server settings
+  become: true
+  template:
+    src: server.conf.j2
+    dest: "{{ splunk_home }}/etc/apps/hf_outputs/local/server.conf"
+    owner: splunk
+    group: splunk
+    mode: "0644"
+  notify: Restart Splunk HF
+
+- name: Check license link marker on heavy forwarder
+  become: true
+  stat:
+    path: "{{ splunk_home }}/etc/.ansible_markers/license_manager_linked"
+  register: hf_license_link_marker
+
+- name: Link heavy forwarder to License Manager
+  become: true
+  become_user: splunk
+  command: >
+    {{ splunk_home }}/bin/splunk edit licenser-localslave
+    -master_uri https://{{ manager_ip }}:8089
+    -auth admin:{{ splunk_admin_password }}
+  when: not hf_license_link_marker.stat.exists
+  notify: Restart Splunk HF
+
+- name: Write license link marker on heavy forwarder
+  become: true
+  file:
+    path: "{{ splunk_home }}/etc/.ansible_markers/license_manager_linked"
+    state: touch
+    owner: splunk
+    group: splunk
+    mode: "0644"
+  when: not hf_license_link_marker.stat.exists
+
+- name: Write heavy forwarder configuration marker
+  become: true
+  file:
+    path: "{{ heavy_forwarder_marker }}"
+    state: touch
+    owner: splunk
+    group: splunk
+    mode: "0644"
+  when: not hf_config_marker.stat.exists
+
+- name: Ensure Splunk is restarted if config changed
+  meta: flush_handlers

@@ -1,0 +1,9 @@
+[default]
+host = $HOSTNAME
+
+[script://./bin/vault_api_collector.py]
+disabled = false
+interval = 60
+sourcetype = lab:mock_api:json
+index = main
+source = vault_api_collector_stub

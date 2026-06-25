@@ -1,0 +1,189 @@
+---
+- name: Install yum utils for HashiCorp repo
+  become: true
+  dnf:
+    name: yum-utils
+    state: present
+
+- name: Add HashiCorp RPM repository
+  become: true
+  command: dnf config-manager --add-repo https://rpm.releases.hashicorp.com/AmazonLinux/hashicorp.repo
+  args:
+    creates: /etc/yum.repos.d/hashicorp.repo
+
+- name: Install Vault package
+  become: true
+  dnf:
+    name: "vault-{{ vault_version }}"
+    state: present
+    disable_gpg_check: true
+
+- name: Create vault system user
+  become: true
+  user:
+    name: vault
+    system: true
+    shell: /sbin/nologin
+    create_home: false
+
+- name: Create Vault directories
+  become: true
+  file:
+    path: "{{ item }}"
+    state: directory
+    owner: vault
+    group: vault
+    mode: "0750"
+  loop:
+    - "{{ vault_home }}"
+    - "{{ vault_data_dir }}"
+    - "{{ vault_config_dir }}"
+    - "{{ vault_log_dir }}"
+    - "{{ vault_marker_dir }}"
+
+- name: Template Vault server configuration
+  become: true
+  template:
+    src: vault.hcl.j2
+    dest: "{{ vault_config_file }}"
+    owner: vault
+    group: vault
+    mode: "0640"
+  notify: Restart Vault
+
+- name: Template Vault systemd unit
+  become: true
+  template:
+    src: vault.service.j2
+    dest: /etc/systemd/system/vault.service
+    owner: root
+    group: root
+    mode: "0644"
+  notify:
+    - Reload systemd
+    - Restart Vault
+
+- name: Flush handlers before init
+  meta: flush_handlers
+
+- name: Ensure Vault service is running
+  become: true
+  systemd:
+    name: vault
+    state: started
+    enabled: true
+
+- name: Check Vault status
+  become: true
+  command: vault status -format=json
+  environment:
+    VAULT_ADDR: "http://127.0.0.1:{{ vault_listener_port }}"
+  register: vault_status_cmd
+  changed_when: false
+  failed_when: false
+
+- name: Parse Vault status
+  set_fact:
+    vault_status: "{{ vault_status_cmd.stdout | default('{}') | from_json }}"
+  when: vault_status_cmd.stdout | length > 0
+
+- name: Default Vault status when uninitialized
+  set_fact:
+    vault_status:
+      initialized: false
+      sealed: true
+  when: vault_status is not defined or vault_status_cmd.stdout | length == 0
+
+- name: Initialize Vault when not yet initialized
+  become: true
+  command: >
+    vault operator init
+    -key-shares={{ vault_init_key_shares }}
+    -key-threshold={{ vault_init_key_threshold }}
+    -format=json
+  environment:
+    VAULT_ADDR: "http://127.0.0.1:{{ vault_listener_port }}"
+  register: vault_init_result
+  when: not vault_status.initialized
+  no_log: true
+
+- name: Write Vault init marker on host
+  become: true
+  file:
+    path: "{{ vault_init_marker }}"
+    state: touch
+    owner: vault
+    group: vault
+    mode: "0640"
+  when: vault_init_result is changed
+
+- name: Save Vault init output on bastion
+  file:
+    path: /home/ec2-user/ansible/shared_keys
+    state: directory
+    mode: "0700"
+  when: vault_init_result is changed
+
+- name: Write Vault init JSON on bastion
+  copy:
+    content: "{{ vault_init_result.stdout }}"
+    dest: /home/ec2-user/ansible/shared_keys/vault-init.json
+    mode: "0600"
+  when: vault_init_result is changed
+  no_log: true
+
+- name: Load Vault init data from bastion shared_keys
+  set_fact:
+    vault_init_data: "{{ lookup('file', '/home/ec2-user/ansible/shared_keys/vault-init.json') | from_json }}"
+  no_log: true
+  failed_when: false
+
+- name: Use fresh init data when just initialized
+  set_fact:
+    vault_init_data: "{{ vault_init_result.stdout | from_json }}"
+  when: vault_init_result is changed
+  no_log: true
+
+- name: Fail when Vault init data is unavailable
+  fail:
+    msg: "Vault is initialized but /home/ec2-user/ansible/shared_keys/vault-init.json is missing on bastion."
+  when:
+    - vault_status.initialized or vault_init_result is changed
+    - vault_init_data is not defined or vault_init_data == ''
+
+- name: Unseal Vault with threshold keys when sealed
+  become: true
+  command: "vault operator unseal {{ item }}"
+  environment:
+    VAULT_ADDR: "http://127.0.0.1:{{ vault_listener_port }}"
+  loop: "{{ vault_init_data.unseal_keys_b64[:vault_init_key_threshold] }}"
+  when:
+    - vault_init_data is defined
+    - vault_status.sealed | default(true)
+  no_log: true
+
+- name: Write Vault unseal marker
+  become: true
+  file:
+    path: "{{ vault_unseal_marker }}"
+    state: touch
+    owner: vault
+    group: vault
+    mode: "0640"
+  when: vault_init_data is defined
+
+- name: Wait for Vault API port
+  wait_for:
+    port: "{{ vault_listener_port }}"
+    host: 127.0.0.1
+    delay: 3
+    timeout: 120
+
+- name: Verify Vault is unsealed
+  become: true
+  command: vault status -format=json
+  environment:
+    VAULT_ADDR: "http://127.0.0.1:{{ vault_listener_port }}"
+  register: vault_status_final
+  changed_when: false
+  failed_when: (vault_status_final.stdout | from_json).sealed

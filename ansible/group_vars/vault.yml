@@ -1,0 +1,17 @@
+---
+vault_version: "1.17.2"
+vault_home: "/opt/vault"
+vault_data_dir: "{{ vault_home }}/data"
+vault_config_dir: "{{ vault_home }}/config"
+vault_log_dir: "{{ vault_home }}/logs"
+vault_config_file: "{{ vault_config_dir }}/vault.hcl"
+vault_listener_port: 8200
+vault_init_key_shares: 5
+vault_init_key_threshold: 3
+vault_marker_dir: "{{ vault_home }}/.ansible_markers"
+vault_init_marker: "{{ vault_marker_dir }}/initialized"
+vault_unseal_marker: "{{ vault_marker_dir }}/unsealed"
+vault_init_local_path: "{{ playbook_dir }}/../shared_keys/vault-init.json"
+vault_kv_path: "secret"
+vault_secret_path: "splunk/hf/api-collector/mock"
+vault_approle_role_name: "splunk-hf-collector"

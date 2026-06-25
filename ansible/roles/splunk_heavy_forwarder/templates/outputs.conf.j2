@@ -1,0 +1,8 @@
+[tcpout]
+defaultGroup = lab_indexers
+
+[tcpout:lab_indexers]
+server = {% for host in indexer_hosts %}{{ host }}:9997{% if not loop.last %}, {% endif %}{% endfor %}
+
+compressed = true
+useACK = true

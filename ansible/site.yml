@@ -51,3 +51,24 @@
       become: true
       become_user: splunk
       command: "{{ splunk_home }}/bin/splunk restart"
+
+- name: 6. Install and unseal HashiCorp Vault
+  hosts: vault
+  roles:
+    - hashicorp_vault
+
+- name: 7. Bootstrap Vault policies, AppRole, mock API, and secrets
+  hosts: vault
+  roles:
+    - vault_bootstrap
+
+- name: 8. Configure Heavy Forwarder forwarding and license
+  hosts: heavy_forwarders
+  roles:
+    - splunk_common
+    - splunk_heavy_forwarder
+
+- name: 9. Deploy Vault-backed API collector stub on Heavy Forwarder
+  hosts: heavy_forwarders
+  roles:
+    - hf_api_collector_stub

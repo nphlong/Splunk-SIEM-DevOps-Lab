@@ -1,0 +1,8 @@
+---
+vault_kv_path: "secret"
+vault_approle_role_name: "splunk-hf-collector"
+vault_hf_policy_name: "splunk-hf-read"
+vault_mock_api_port: 8080
+vault_mock_api_path: "/mock/json"
+vault_secret_path: "splunk/hf/api-collector/mock"
+vault_bootstrap_marker: "{{ vault_marker_dir }}/bootstrap_complete"

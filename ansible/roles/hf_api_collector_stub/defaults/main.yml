@@ -1,0 +1,4 @@
+---
+collector_app_name: lab_vault_collector
+collector_marker: "{{ splunk_home }}/etc/.ansible_markers/api_collector_stub_deployed"
+vault_approle_ini_bastion: "/home/ec2-user/ansible/shared_keys/vault_approle_hf.ini"

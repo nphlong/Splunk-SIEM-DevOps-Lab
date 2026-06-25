@@ -17,3 +17,11 @@ output "indexer_private_ips" {
 output "all_splunk_private_ips" {
   value = aws_instance.splunk_nodes[*].private_ip
 }
+
+output "vault_private_ip" {
+  value = aws_instance.vault.private_ip
+}
+
+output "heavy_forwarder_private_ip" {
+  value = aws_instance.heavy_forwarder.private_ip
+}

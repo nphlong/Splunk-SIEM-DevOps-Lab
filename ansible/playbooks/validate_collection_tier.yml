@@ -1,0 +1,93 @@
+---
+- name: Validate HashiCorp Vault and Heavy Forwarder collection tier
+  hosts: vault
+  gather_facts: false
+  tasks:
+    - name: Check Vault is unsealed
+      become: true
+      command: vault status -format=json
+      environment:
+        VAULT_ADDR: "http://127.0.0.1:{{ vault_listener_port }}"
+      register: vault_status_check
+      changed_when: false
+      failed_when: (vault_status_check.stdout | from_json).sealed
+
+    - name: Load Vault root token
+      set_fact:
+        vault_root_token: "{{ (lookup('file', '/home/ec2-user/ansible/shared_keys/vault-init.json') | from_json).root_token }}"
+      no_log: true
+
+    - name: Verify KV secret exists for mock collector
+      become: true
+      command: vault kv get -format=json {{ vault_kv_path }}/{{ vault_secret_path }}
+      environment:
+        VAULT_ADDR: "http://127.0.0.1:{{ vault_listener_port }}"
+        VAULT_TOKEN: "{{ vault_root_token }}"
+      register: vault_kv_check
+      changed_when: false
+
+    - name: Assert mock API URL is present in KV secret
+      assert:
+        that:
+          - (vault_kv_check.stdout | from_json).data.data.api_url is defined
+        fail_msg: "KV secret missing api_url for mock collector"
+
+    - name: Check mock API HTTP endpoint
+      uri:
+        url: "{{ (vault_kv_check.stdout | from_json).data.data.api_url }}"
+        method: GET
+        return_content: true
+      register: mock_api_check
+      failed_when: mock_api_check.status != 200
+
+- name: Validate Heavy Forwarder collector and forwarding
+  hosts: heavy_forwarders
+  gather_facts: false
+  tasks:
+    - name: Run Vault API collector script once
+      become: true
+      become_user: splunk
+      command: "{{ splunk_home }}/etc/apps/{{ collector_app_name }}/bin/vault_api_collector.py"
+      register: collector_run
+      changed_when: false
+      failed_when: collector_run.rc != 0
+
+    - name: Assert collector emitted JSON payload
+      assert:
+        that:
+          - collector_run.stdout | length > 0
+          - '"payload"' in collector_run.stdout
+        fail_msg: "Collector script did not return expected JSON payload"
+
+    - name: Check Splunk forward-server configuration
+      become: true
+      command: "{{ splunk_home }}/bin/splunk list forward-server -auth admin:{{ splunk_admin_password }}"
+      register: forward_server_check
+      changed_when: false
+      failed_when: forward_server_check.rc != 0
+
+- name: Validate events are searchable on a search head
+  hosts: searchheads[0]
+  gather_facts: false
+  tasks:
+    - name: Search for mock API events in main index
+      become: true
+      command: >
+        {{ splunk_home }}/bin/splunk search
+        'index=main sourcetype=lab:mock_api:json | head 1'
+        -auth admin:{{ splunk_admin_password }}
+      register: sh_search_check
+      changed_when: false
+      retries: 12
+      delay: 30
+      until: sh_search_check.rc == 0 and (sh_search_check.stdout | length) > 0
+      failed_when: false
+
+    - name: Report search validation result
+      debug:
+        msg: >-
+          {% if sh_search_check.rc == 0 and (sh_search_check.stdout | length) > 0 %}
+          Events found in index=main sourcetype=lab:mock_api:json
+          {% else %}
+          No events found yet. Wait for the scripted input interval (60s) and re-run this playbook.
+          {% endif %}

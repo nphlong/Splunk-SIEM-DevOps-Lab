@@ -1,0 +1,208 @@
+---
+- name: Load Vault root token from bastion init file
+  set_fact:
+    vault_root_token: "{{ (lookup('file', '/home/ec2-user/ansible/shared_keys/vault-init.json') | from_json).root_token }}"
+  no_log: true
+
+- name: Check Vault bootstrap marker
+  become: true
+  stat:
+    path: "{{ vault_bootstrap_marker }}"
+  register: vault_bootstrap_marker_stat
+
+- name: Enable KV secrets engine v2
+  become: true
+  command: vault secrets enable -version=2 -path={{ vault_kv_path }} kv
+  environment:
+    VAULT_ADDR: "http://127.0.0.1:{{ vault_listener_port }}"
+    VAULT_TOKEN: "{{ vault_root_token }}"
+  register: kv_enable
+  changed_when: kv_enable.rc == 0
+  failed_when: kv_enable.rc != 0 and 'path is already in use' not in kv_enable.stderr
+  when: not vault_bootstrap_marker_stat.stat.exists
+
+- name: Copy HF read policy to Vault host
+  become: true
+  copy:
+    src: splunk-hf-read.hcl
+    dest: /tmp/splunk-hf-read.hcl
+    mode: "0644"
+  when: not vault_bootstrap_marker_stat.stat.exists
+
+- name: Write splunk-hf-read policy
+  become: true
+  command: vault policy write {{ vault_hf_policy_name }} /tmp/splunk-hf-read.hcl
+  environment:
+    VAULT_ADDR: "http://127.0.0.1:{{ vault_listener_port }}"
+    VAULT_TOKEN: "{{ vault_root_token }}"
+  when: not vault_bootstrap_marker_stat.stat.exists
+
+- name: Enable AppRole auth
+  become: true
+  command: vault auth enable approle
+  environment:
+    VAULT_ADDR: "http://127.0.0.1:{{ vault_listener_port }}"
+    VAULT_TOKEN: "{{ vault_root_token }}"
+  register: approle_enable
+  changed_when: approle_enable.rc == 0
+  failed_when: approle_enable.rc != 0 and 'path is already in use' not in approle_enable.stderr
+  when: not vault_bootstrap_marker_stat.stat.exists
+
+- name: Create AppRole for Splunk HF collector
+  become: true
+  command: >
+    vault write auth/approle/role/{{ vault_approle_role_name }}
+    token_policies={{ vault_hf_policy_name }}
+    token_ttl=1h
+    token_max_ttl=4h
+    secret_id_ttl=0
+  environment:
+    VAULT_ADDR: "http://127.0.0.1:{{ vault_listener_port }}"
+    VAULT_TOKEN: "{{ vault_root_token }}"
+  when: not vault_bootstrap_marker_stat.stat.exists
+
+- name: Read AppRole role_id
+  become: true
+  command: vault read -format=json auth/approle/role/{{ vault_approle_role_name }}/role-id
+  environment:
+    VAULT_ADDR: "http://127.0.0.1:{{ vault_listener_port }}"
+    VAULT_TOKEN: "{{ vault_root_token }}"
+  register: vault_approle_role_id_cmd
+  changed_when: false
+
+- name: Set AppRole role_id fact
+  set_fact:
+    vault_approle_role_id: "{{ (vault_approle_role_id_cmd.stdout | from_json).data.role_id }}"
+  no_log: true
+
+- name: Generate AppRole secret_id
+  become: true
+  command: vault write -format=json -f auth/approle/role/{{ vault_approle_role_name }}/secret-id
+  environment:
+    VAULT_ADDR: "http://127.0.0.1:{{ vault_listener_port }}"
+    VAULT_TOKEN: "{{ vault_root_token }}"
+  register: vault_approle_secret_id_cmd
+  when: not vault_bootstrap_marker_stat.stat.exists
+  no_log: true
+
+- name: Load existing AppRole secret_id from bastion
+  set_fact:
+    vault_approle_secret_id: "{{ lookup('file', '/home/ec2-user/ansible/shared_keys/vault-approle-secret-id') }}"
+  when: vault_bootstrap_marker_stat.stat.exists
+  no_log: true
+  failed_when: false
+
+- name: Set AppRole secret_id fact from generation
+  set_fact:
+    vault_approle_secret_id: "{{ (vault_approle_secret_id_cmd.stdout | from_json).data.secret_id }}"
+  when: vault_approle_secret_id_cmd is defined and vault_approle_secret_id_cmd is changed
+  no_log: true
+
+- name: Regenerate AppRole secret_id when missing on re-run
+  become: true
+  command: vault write -format=json -f auth/approle/role/{{ vault_approle_role_name }}/secret-id
+  environment:
+    VAULT_ADDR: "http://127.0.0.1:{{ vault_listener_port }}"
+    VAULT_TOKEN: "{{ vault_root_token }}"
+  register: vault_approle_secret_id_rerun
+  when: vault_approle_secret_id is not defined or vault_approle_secret_id | length == 0
+  no_log: true
+
+- name: Set regenerated AppRole secret_id
+  set_fact:
+    vault_approle_secret_id: "{{ (vault_approle_secret_id_rerun.stdout | from_json).data.secret_id }}"
+  when: vault_approle_secret_id_rerun is changed
+  no_log: true
+
+- name: Ensure bastion shared_keys directory exists
+  file:
+    path: /home/ec2-user/ansible/shared_keys
+    state: directory
+    mode: "0700"
+
+- name: Save AppRole secret_id on bastion for re-runs
+  copy:
+    content: "{{ vault_approle_secret_id }}"
+    dest: /home/ec2-user/ansible/shared_keys/vault-approle-secret-id
+    mode: "0600"
+  when: vault_approle_secret_id is defined
+  no_log: true
+
+- name: Write AppRole credentials file on bastion for HF deployment
+  copy:
+    content: |
+      [vault]
+      addr=http://{{ ansible_host }}:{{ vault_listener_port }}
+      role_id={{ vault_approle_role_id }}
+      secret_id={{ vault_approle_secret_id }}
+      kv_path={{ vault_kv_path }}/data/{{ vault_secret_path }}
+    dest: /home/ec2-user/ansible/shared_keys/vault_approle_hf.ini
+    mode: "0600"
+  delegate_to: localhost
+  connection: local
+  when:
+    - vault_approle_role_id is defined
+    - vault_approle_secret_id is defined
+  no_log: true
+
+- name: Seed mock API collector secret in KV
+  become: true
+  command: >
+    vault kv put {{ vault_kv_path }}/{{ vault_secret_path }}
+    api_url=http://{{ ansible_host }}:{{ vault_mock_api_port }}{{ vault_mock_api_path }}
+    auth_type=none
+    sourcetype=lab:mock_api:json
+    index=main
+    poll_interval_sec=60
+    kv_path={{ vault_kv_path }}/data/{{ vault_secret_path }}
+  environment:
+    VAULT_ADDR: "http://127.0.0.1:{{ vault_listener_port }}"
+    VAULT_TOKEN: "{{ vault_root_token }}"
+  when: not vault_bootstrap_marker_stat.stat.exists
+
+- name: Create mock API directory
+  become: true
+  file:
+    path: /opt/mock-api
+    state: directory
+    owner: ec2-user
+    group: ec2-user
+    mode: "0755"
+
+- name: Deploy mock API server script
+  become: true
+  copy:
+    src: mock_api_server.py
+    dest: /opt/mock-api/mock_api_server.py
+    owner: ec2-user
+    group: ec2-user
+    mode: "0755"
+  notify: Restart mock API
+
+- name: Deploy mock API systemd unit
+  become: true
+  template:
+    src: mock-api.service.j2
+    dest: /etc/systemd/system/mock-api.service
+    mode: "0644"
+  notify:
+    - Reload systemd for mock API
+    - Restart mock API
+
+- name: Flush mock API handlers
+  meta: flush_handlers
+
+- name: Write Vault bootstrap marker
+  become: true
+  file:
+    path: "{{ vault_bootstrap_marker }}"
+    state: touch
+    owner: vault
+    group: vault
+    mode: "0640"
+
+- name: Store AppRole credentials in hostvars for HF role
+  set_fact:
+    vault_approle_role_id: "{{ vault_approle_role_id }}"
+    vault_approle_secret_id: "{{ vault_approle_secret_id }}"
+  no_log: true

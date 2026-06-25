@@ -19,6 +19,8 @@ resource "aws_subnet" "private" {
   cidr_block = "10.0.1.0/24"
 }
 
+# Private subnet uses implicit VPC main route table (local VPC routes only; no NAT).
+
 # Route Table for Public Subnet (Bastion)
 resource "aws_route_table" "public_rt" {
   vpc_id = aws_vpc.splunk_vpc.id
