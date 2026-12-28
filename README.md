@@ -1,6 +1,16 @@
 # Splunk Validated Architecture Lab (C1, with C1/C11 AWS reference)
 
-This repo provisions and configures a **cost-conscious single-site Splunk lab on AWS**. The runnable lab is a clustered ingest and search stack. The diagrams in `docs/architecture/` show the **best-practice Splunk Validated Architecture (SVA) C1/C11 on AWS** that this lab maps toward.
+This repo provisions and configures a **cost-conscious single-site Splunk lab on AWS**. The diagrams in `docs/architecture/` show the **best-practice Splunk Validated Architecture (SVA) C1/C11 on AWS** that this lab maps toward.
+
+## Version Roadmap
+
+### Current Version — SVA C1/C11
+
+The current version of this lab focuses on Splunk Validated Architecture **C1/C11**: a single-site, non-clustered deployment on AWS EC2, provisioned with Terraform and configured with Ansible.
+
+### Planned Next Phase — SVA C3/C13
+
+A future version will implement **C3/C13**. That phase will use Terraform to spin up Docker containers and Ansible to configure each Splunk instance's role.
 
 ## Architecture
 
@@ -35,6 +45,8 @@ Editable sources:
 The previous C3/C13 single-site diagram remains at `docs/Distributed_Clustered_Deployment_With_SHC_Single_Site_C3-C13.png` for historical reference.
 
 ## Phase Plan
+
+The current working lab is the **C1/C11** version described in the roadmap above. **C3/C13** is the planned next phase.
 
 ### Phase 1 (Current State — Working)
 
