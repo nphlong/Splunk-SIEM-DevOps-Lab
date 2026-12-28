@@ -1,7 +1,11 @@
 ---
-# Matches the var.splunk_admin_password from your variables.tf
-splunk_admin_password: "YourSecurePassword123!"
+# Secrets come from the environment so plaintext passwords never live in git.
+# Export these on the Ansible control host (the bastion) before running the playbook:
+#   export SPLUNK_ADMIN_PASSWORD='...'
+#   export SPLUNK_SECRET='...'
+# SPLUNK_ADMIN_PASSWORD must match terraform.tfvars splunk_admin_password.
+splunk_admin_password: "{{ lookup('ansible.builtin.env', 'SPLUNK_ADMIN_PASSWORD') }}"
+splunk_secret: "{{ lookup('ansible.builtin.env', 'SPLUNK_SECRET') }}"
 splunk_home: "/opt/splunk"
 # Uses the manager host from inventory, avoiding duplicate/manual IP updates.
 manager_ip: "{{ hostvars[groups['manager'][0]].ansible_host }}"
-splunk_secret: "SplunkSecret123!"

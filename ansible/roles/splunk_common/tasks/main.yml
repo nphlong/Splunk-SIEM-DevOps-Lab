@@ -94,3 +94,78 @@
     port: 8089
     delay: 5
     timeout: 300
+
+- name: Check whether the configured admin password already works
+  become: true
+  command: "{{ splunk_home }}/bin/splunk list user admin -auth admin:{{ splunk_admin_password }}"
+  register: splunk_admin_auth_check
+  changed_when: false
+  failed_when: false
+
+- name: Read EC2 instance ID over IMDSv2 with IMDSv1 fallback
+  ansible.builtin.shell: |
+    set -euo pipefail
+    token="$(curl -fsS -X PUT "http://169.254.169.254/latest/api/token" \
+      -H "X-aws-ec2-metadata-token-ttl-seconds: 21600" || true)"
+    if [ -n "${token}" ]; then
+      curl -fsS -H "X-aws-ec2-metadata-token: ${token}" \
+        http://169.254.169.254/latest/meta-data/instance-id
+    else
+      curl -fsS http://169.254.169.254/latest/meta-data/instance-id
+    fi
+  register: splunk_instance_id
+  changed_when: false
+  when: splunk_admin_auth_check.rc != 0
+
+- name: Check Splunk AMI default password SPLUNK-<instance-id>
+  become: true
+  command: "{{ splunk_home }}/bin/splunk list user admin -auth admin:SPLUNK-{{ splunk_instance_id.stdout }}"
+  register: splunk_ami_default_auth
+  changed_when: false
+  failed_when: false
+  when: splunk_admin_auth_check.rc != 0
+
+- name: Check legacy Splunk default password changeme
+  become: true
+  command: "{{ splunk_home }}/bin/splunk list user admin -auth admin:changeme"
+  register: splunk_legacy_default_auth
+  changed_when: false
+  failed_when: false
+  when:
+    - splunk_admin_auth_check.rc != 0
+    - splunk_ami_default_auth.rc != 0
+
+- name: Set admin password from the Splunk AMI default
+  become: true
+  command: >
+    {{ splunk_home }}/bin/splunk edit user admin
+    -password {{ splunk_admin_password }}
+    -role admin
+    -auth admin:SPLUNK-{{ splunk_instance_id.stdout }}
+  when:
+    - splunk_admin_auth_check.rc != 0
+    - splunk_ami_default_auth.rc == 0
+  no_log: true
+
+- name: Set admin password from the legacy changeme default
+  become: true
+  command: >
+    {{ splunk_home }}/bin/splunk edit user admin
+    -password {{ splunk_admin_password }}
+    -role admin
+    -auth admin:changeme
+  when:
+    - splunk_admin_auth_check.rc != 0
+    - splunk_ami_default_auth.rc != 0
+    - splunk_legacy_default_auth.rc == 0
+  no_log: true
+
+- name: Fail when Splunk admin authentication cannot be established
+  ansible.builtin.fail:
+    msg: >-
+      Unable to authenticate to Splunk as admin with the configured password
+      or the AMI defaults SPLUNK-<instance-id> / changeme.
+  when:
+    - splunk_admin_auth_check.rc != 0
+    - (splunk_ami_default_auth.rc | default(1)) != 0
+    - (splunk_legacy_default_auth.rc | default(1)) != 0

@@ -1,5 +1,5 @@
 param(
-  [string]$ProjectRoot = "..",
+  [string]$ProjectRoot = "",
   [string]$RemoteAnsibleDir = "/home/ec2-user/ansible",
   [switch]$RunPlaybook
 )
@@ -17,15 +17,27 @@ Require-Command "terraform"
 Require-Command "ssh"
 Require-Command "scp"
 
+$ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
+if ([string]::IsNullOrWhiteSpace($ProjectRoot)) {
+  $ProjectRoot = Join-Path $ScriptDir ".."
+}
+
 $ProjectRoot = (Resolve-Path $ProjectRoot).Path
 $TerraformDir = Join-Path $ProjectRoot "terraform"
 $AnsibleDir = Join-Path $ProjectRoot "ansible"
 $InventoryPath = Join-Path $AnsibleDir "inventory.ini"
 $KeyPath = Join-Path $ProjectRoot "shared_keys\splunk-lab-key.pem"
+$LicensePath = Join-Path $AnsibleDir "roles\splunk_license_manager\files\splunk.lic"
 
 if (-not (Test-Path $TerraformDir)) { throw "Terraform directory not found: $TerraformDir" }
 if (-not (Test-Path $AnsibleDir)) { throw "Ansible directory not found: $AnsibleDir" }
 if (-not (Test-Path $KeyPath)) { throw "SSH key not found: $KeyPath (run terraform apply first)." }
+
+if (Test-Path $LicensePath) {
+  Write-Host "Local developer license found: $LicensePath"
+} else {
+  Write-Host "No local developer license at $LicensePath; license install will be skipped on the manager."
+}
 
 # Windows OpenSSH may reject keys with inherited ACLs; lock down read access.
 icacls $KeyPath /inheritance:r | Out-Null
@@ -86,8 +98,13 @@ ssh @sshOpts "ec2-user@$BastionIp" "rm -rf $RemoteAnsibleDir && mkdir -p $Remote
 scp @sshOpts -r "$AnsibleDir\*" "ec2-user@${BastionIp}:$RemoteAnsibleDir/"
 
 Write-Host "Copied ansible folder to bastion: ec2-user@${BastionIp}:$RemoteAnsibleDir"
-Write-Host "Run on bastion: cd $RemoteAnsibleDir && ansible-playbook -i inventory.ini site.yml"
+Write-Host "On bastion, export SPLUNK_ADMIN_PASSWORD and SPLUNK_SECRET, then:"
+Write-Host "  cd $RemoteAnsibleDir && ansible-playbook -i inventory.ini site.yml"
 
 if ($RunPlaybook) {
-  ssh @sshOpts "ec2-user@$BastionIp" "cd $RemoteAnsibleDir && ansible-playbook -i inventory.ini site.yml"
+  if ([string]::IsNullOrWhiteSpace($env:SPLUNK_ADMIN_PASSWORD) -or [string]::IsNullOrWhiteSpace($env:SPLUNK_SECRET)) {
+    throw " -RunPlaybook requires SPLUNK_ADMIN_PASSWORD and SPLUNK_SECRET in the local environment."
+  }
+  $remoteCmd = "export SPLUNK_ADMIN_PASSWORD='$($env:SPLUNK_ADMIN_PASSWORD)'; export SPLUNK_SECRET='$($env:SPLUNK_SECRET)'; cd $RemoteAnsibleDir && ansible-playbook -i inventory.ini site.yml"
+  ssh @sshOpts "ec2-user@$BastionIp" $remoteCmd
 }

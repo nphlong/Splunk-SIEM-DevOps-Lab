@@ -7,6 +7,21 @@
     owner: splunk
     group: splunk
 
+- name: Check whether a local developer license is present on the control host
+  ansible.builtin.stat:
+    path: "{{ role_path }}/files/splunk.lic"
+  register: local_splunk_license
+  delegate_to: localhost
+  become: false
+
+- name: Skip license install when files/splunk.lic is absent
+  ansible.builtin.debug:
+    msg: >-
+      No local developer license found at {{ role_path }}/files/splunk.lic.
+      Continuing without installing a license file so a fresh clone can run.
+      Place your developer license at that path and re-run this role to apply it.
+  when: not local_splunk_license.stat.exists
+
 - name: Upload License File
   become: true
   copy:
@@ -15,11 +30,14 @@
     owner: splunk
     group: splunk
   register: license_added
+  when: local_splunk_license.stat.exists
 
 - name: Restart Splunk if license added
   become: true
   command: "{{ splunk_home }}/bin/splunk restart"
-  when: license_added.changed
+  when:
+    - local_splunk_license.stat.exists
+    - license_added.changed
 
 - name: Configure as Cluster Manager
   become: true

@@ -9,7 +9,9 @@
 .terraformrc
 terraform.rc
 .terraform.tfstate.lock.info
-# *.tfplan
+tfplan
+*.tfplan
+terraform/tfplan
 
 # ==========================================
 # 2. Secrets & Security
@@ -60,7 +62,10 @@ splunk_data/
 splunk_etc/
 *.log
 *.lic
+!*.lic.example
 logs/
+ansible/secrets.env
+
 crash.log
 crash.*.log
 

@@ -37,3 +37,16 @@
     group: splunk
     mode: "0644"
   when: not indexer_peer_config_marker.stat.exists
+
+- name: Check whether Splunk is already receiving on 9997
+  become: true
+  become_user: splunk
+  command: "{{ splunk_home }}/bin/splunk display listen"
+  register: indexer_listen_status
+  changed_when: false
+
+- name: Enable Splunk-to-Splunk receiving on TCP 9997
+  become: true
+  become_user: splunk
+  command: "{{ splunk_home }}/bin/splunk enable listen 9997 -auth admin:{{ splunk_admin_password }}"
+  when: "'9997' not in indexer_listen_status.stdout"
