@@ -1,0 +1,11 @@
+# Copy to terraform.tfvars (gitignored) and replace the placeholders.
+# terraform.tfvars is ignored by git; never commit real passwords or your home IP if you prefer not to.
+
+# Your public IPv4 address as a /32, or a trusted office CIDR.
+admin_cidr = "203.0.113.10/32"
+
+# Use the same admin password in Ansible via SPLUNK_ADMIN_PASSWORD.
+splunk_admin_password = "replace-with-a-strong-password"
+
+# Optional: pin a Splunk Marketplace AMI if name lookup fails.
+# splunk_ami_id = "ami-xxxxxxxxxxxxxxxxx"
