@@ -4,13 +4,17 @@ This repo provisions and configures a **cost-conscious single-site Splunk lab on
 
 ## Version Roadmap
 
-### Current Version — SVA C1/C11
+### Current Version — SVA C1/C11 (AWS EC2)
 
 The current version of this lab focuses on Splunk Validated Architecture **C1/C11**: a single-site, non-clustered deployment on AWS EC2, provisioned with Terraform and configured with Ansible.
 
-### Planned Next Phase — SVA C3/C13
+### Next Phase — SVA C1/C11 (Docker)
 
-A future version will implement **C3/C13**. That phase will use Terraform to spin up Docker containers and Ansible to configure each Splunk instance's role.
+The next phase is a containerized version of **C1/C11**. Terraform will spin up Docker containers, and Ansible will configure each Splunk instance's role. This phase excludes the Bastion/VPN host: Docker networking differs from AWS VPC networking, and routing all traffic strictly through a VPN-only bastion container adds unnecessary complexity for a local Docker lab.
+
+### Future Phase — SVA C3/C13 (Docker)
+
+A later phase will implement **C3/C13** using Terraform to spin up Docker containers and Ansible to configure each Splunk instance's role.
 
 ## Architecture
 
@@ -46,7 +50,7 @@ The previous C3/C13 single-site diagram remains at `docs/Distributed_Clustered_D
 
 ## Phase Plan
 
-The current working lab is the **C1/C11** version described in the roadmap above. **C3/C13** is the planned next phase.
+The current working lab is **SVA C1/C11 on AWS EC2**, as described in the roadmap above. The next phase is containerized **C1/C11** on Docker, and **C3/C13** on Docker is the future phase after that.
 
 ### Phase 1 (Current State — Working)
 
