@@ -12,20 +12,23 @@ resource "aws_subnet" "public" {
   vpc_id                  = aws_vpc.splunk_vpc.id
   cidr_block              = "10.0.100.0/24"
   map_public_ip_on_launch = true
+  tags                    = { Name = "splunk-lab-public" }
 }
 
 resource "aws_subnet" "private" {
   vpc_id     = aws_vpc.splunk_vpc.id
   cidr_block = "10.0.1.0/24"
+  tags       = { Name = "splunk-lab-private" }
 }
 
-# Route Table for Public Subnet (Bastion)
+# Public route table: Bastion and NAT Gateway use the Internet Gateway.
 resource "aws_route_table" "public_rt" {
   vpc_id = aws_vpc.splunk_vpc.id
   route {
     cidr_block = "0.0.0.0/0"
     gateway_id = aws_internet_gateway.igw.id
   }
+  tags = { Name = "splunk-lab-public-rt" }
 }
 
 resource "aws_route_table_association" "public_assoc" {
@@ -33,49 +36,31 @@ resource "aws_route_table_association" "public_assoc" {
   route_table_id = aws_route_table.public_rt.id
 }
 
-# Security Group for Bastion (Open to any IP per request)
-resource "aws_security_group" "vpn_sg" {
-  name   = "splunk-bastion-sg"
-  vpc_id = aws_vpc.splunk_vpc.id
-
-  ingress {
-    from_port   = 22
-    to_port     = 22
-    protocol    = "tcp"
-    cidr_blocks = ["0.0.0.0/0"]
-  }
-
-  ingress {
-    from_port   = 1194
-    to_port     = 1194
-    protocol    = "udp"
-    cidr_blocks = ["0.0.0.0/0"]
-  }
-
-  egress {
-    from_port   = 0
-    to_port     = 0
-    protocol    = "-1"
-    cidr_blocks = ["0.0.0.0/0"]
-  }
+# NAT Gateway gives private-subnet Splunk nodes outbound internet
+# for OS packages, Splunk updates, and related downloads.
+resource "aws_eip" "nat" {
+  domain = "vpc"
+  tags   = { Name = "splunk-lab-nat-eip" }
 }
 
-# Internal Security Group (Nodes talking to each other)
-resource "aws_security_group" "splunk_internal" {
-  name   = "splunk-internal-sg"
+resource "aws_nat_gateway" "nat" {
+  allocation_id = aws_eip.nat.id
+  subnet_id     = aws_subnet.public.id
+  tags          = { Name = "splunk-lab-nat" }
+
+  depends_on = [aws_internet_gateway.igw]
+}
+
+resource "aws_route_table" "private_rt" {
   vpc_id = aws_vpc.splunk_vpc.id
-
-  ingress {
-    from_port   = 0
-    to_port     = 0
-    protocol    = "-1"
-    cidr_blocks = ["10.0.0.0/16"]
+  route {
+    cidr_block     = "0.0.0.0/0"
+    nat_gateway_id = aws_nat_gateway.nat.id
   }
+  tags = { Name = "splunk-lab-private-rt" }
+}
 
-  egress {
-    from_port   = 0
-    to_port     = 0
-    protocol    = "-1"
-    cidr_blocks = ["0.0.0.0/0"]
-  }
+resource "aws_route_table_association" "private_assoc" {
+  subnet_id      = aws_subnet.private.id
+  route_table_id = aws_route_table.private_rt.id
 }

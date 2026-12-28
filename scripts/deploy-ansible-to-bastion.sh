@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-PROJECT_ROOT="${1:-..}"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PROJECT_ROOT="${1:-"$SCRIPT_DIR/.."}"
 REMOTE_ANSIBLE_DIR="${REMOTE_ANSIBLE_DIR:-/home/ec2-user/ansible}"
 RUN_PLAYBOOK="${RUN_PLAYBOOK:-false}"
 
@@ -23,10 +24,17 @@ TERRAFORM_DIR="$PROJECT_ROOT/terraform"
 ANSIBLE_DIR="$PROJECT_ROOT/ansible"
 INVENTORY_PATH="$ANSIBLE_DIR/inventory.ini"
 KEY_PATH="$PROJECT_ROOT/shared_keys/splunk-lab-key.pem"
+LICENSE_PATH="$ANSIBLE_DIR/roles/splunk_license_manager/files/splunk.lic"
 
 [[ -d "$TERRAFORM_DIR" ]] || { echo "Terraform directory not found: $TERRAFORM_DIR" >&2; exit 1; }
 [[ -d "$ANSIBLE_DIR" ]] || { echo "Ansible directory not found: $ANSIBLE_DIR" >&2; exit 1; }
 [[ -f "$KEY_PATH" ]] || { echo "SSH key not found: $KEY_PATH (run terraform apply first)." >&2; exit 1; }
+
+if [[ -f "$LICENSE_PATH" ]]; then
+  echo "Local developer license found: $LICENSE_PATH"
+else
+  echo "No local developer license at $LICENSE_PATH; license install will be skipped on the manager."
+fi
 
 chmod 400 "$KEY_PATH"
 
@@ -95,8 +103,14 @@ ssh "${SSH_OPTS[@]}" "ec2-user@$BASTION_IP" "rm -rf $REMOTE_ANSIBLE_DIR && mkdir
 scp "${SSH_OPTS[@]}" -r "$ANSIBLE_DIR/"* "ec2-user@$BASTION_IP:$REMOTE_ANSIBLE_DIR/"
 
 echo "Copied ansible folder to bastion: ec2-user@$BASTION_IP:$REMOTE_ANSIBLE_DIR"
-echo "Run on bastion: cd $REMOTE_ANSIBLE_DIR && ansible-playbook -i inventory.ini site.yml"
+echo "On bastion, export SPLUNK_ADMIN_PASSWORD and SPLUNK_SECRET, then:"
+echo "  cd $REMOTE_ANSIBLE_DIR && ansible-playbook -i inventory.ini site.yml"
 
 if [[ "$RUN_PLAYBOOK" == "true" ]]; then
-  ssh "${SSH_OPTS[@]}" "ec2-user@$BASTION_IP" "cd $REMOTE_ANSIBLE_DIR && ansible-playbook -i inventory.ini site.yml"
+  if [[ -z "${SPLUNK_ADMIN_PASSWORD:-}" || -z "${SPLUNK_SECRET:-}" ]]; then
+    echo "RUN_PLAYBOOK=true requires SPLUNK_ADMIN_PASSWORD and SPLUNK_SECRET in the local environment." >&2
+    exit 1
+  fi
+  ssh "${SSH_OPTS[@]}" "ec2-user@$BASTION_IP" \
+    "export SPLUNK_ADMIN_PASSWORD=$(printf '%q' "$SPLUNK_ADMIN_PASSWORD"); export SPLUNK_SECRET=$(printf '%q' "$SPLUNK_SECRET"); cd $REMOTE_ANSIBLE_DIR && ansible-playbook -i inventory.ini site.yml"
 fi
