@@ -1,4 +1,18 @@
 ---
+- name: 0. Require lab secrets from the environment
+  hosts: splunk_cluster
+  gather_facts: false
+  run_once: true
+  tasks:
+    - name: Fail when SPLUNK_ADMIN_PASSWORD or SPLUNK_SECRET is missing
+      ansible.builtin.assert:
+        that:
+          - splunk_admin_password | length > 0
+          - splunk_secret | length > 0
+        fail_msg: >-
+          Export SPLUNK_ADMIN_PASSWORD and SPLUNK_SECRET on the Ansible control
+          host before running this playbook. See ansible/secrets.env.example.
+
 - name: 1. Verify Connectivity
   hosts: splunk_cluster
   roles:

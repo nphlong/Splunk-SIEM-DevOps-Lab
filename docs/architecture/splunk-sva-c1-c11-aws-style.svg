@@ -1,0 +1,278 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="1790" viewBox="0 0 2400 1790" font-family="Inter, 'Source Sans 3', Arial, sans-serif">
+<defs>
+  <marker id="ov" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+    <path d="M2 1.5 L10 6 L2 10.5" fill="none" stroke="#232f3e" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+  </marker>
+</defs>
+<rect width="2400" height="1790" fill="#ffffff"/>
+
+<text x="32.0" y="46.0" font-size="26" font-weight="700" fill="#0f1111" text-anchor="start" >Splunk SVA C1 / C11 on AWS — Best-Practice Reference Architecture &amp; IaC Workflow</text>
+<rect x="248" y="68" width="2120" height="1516" rx="0" fill="#ffffff" stroke="#232f3e" stroke-width="1.5"/>
+<rect x="248" y="68" width="22" height="22" rx="1" fill="#232f3e"/>
+<text x="259.0" y="83.0" font-size="8" font-weight="700" fill="#fff" text-anchor="middle" >aws</text>
+<text x="278.0" y="84.0" font-size="14" font-weight="700" fill="#16191f" text-anchor="start" >AWS Cloud</text>
+<rect x="486" y="112" width="1854" height="1444" rx="0" fill="#ffffff" stroke="#00a4a6" stroke-width="1.25" stroke-dasharray="7 5"/>
+<rect x="486" y="112" width="22" height="22" rx="1" fill="#00a4a6"/>
+<path d="M492 117 v12 M492 117 h9 l-2 3 2 3 h-9" fill="none" stroke="#fff" stroke-width="1.4"/>
+<text x="516.0" y="128.0" font-size="13" font-weight="600" fill="#16191f" text-anchor="start" >Region</text>
+<rect x="270" y="196" width="192" height="700" rx="0" fill="none" stroke="#dd344c" stroke-width="1.25" stroke-dasharray="6 4"/>
+<rect x="340" y="230" width="52" height="52" rx="2" fill="#8c4fff"/>
+<g transform="translate(340,230) scale(1.0000)" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="26" cy="26" r="13"/><path d="M13 26h26M26 13c4 4 6 8.5 6 13s-2 9-6 13c-4-4-6-8.5-6-13s2-9 6-13z"/><path d="M16 19h20M16 33h20"/></g>
+<text x="366.0" y="298.0" font-size="12" font-weight="600" fill="#16191f" text-anchor="middle" >Amazon Route 53</text>
+<text x="366.0" y="313.0" font-size="11" font-weight="400" fill="#545b64" text-anchor="middle" >DNS for Splunk Web</text>
+<rect x="340" y="430" width="52" height="52" rx="2" fill="#dd344c"/>
+<g transform="translate(340,430) scale(1.0000)" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M26 12l12 5v9c0 8-5 13-12 16-7-3-12-8-12-16v-9z"/><path d="M20 26l4 4 8-9"/></g>
+<text x="366.0" y="498.0" font-size="12" font-weight="600" fill="#16191f" text-anchor="middle" >AWS WAF</text>
+<text x="366.0" y="513.0" font-size="11" font-weight="400" fill="#545b64" text-anchor="middle" >Web ACL on the ALB</text>
+<rect x="340" y="630" width="52" height="52" rx="2" fill="#dd344c"/>
+<g transform="translate(340,630) scale(1.0000)" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="14" y="22" width="24" height="16" rx="2"/><path d="M19 22v-5a7 7 0 0 1 14 0v5"/><circle cx="26" cy="30" r="2" fill="#fff" stroke="none"/></g>
+<text x="366.0" y="698.0" font-size="12" font-weight="600" fill="#16191f" text-anchor="middle" >AWS Certificate</text>
+<text x="366.0" y="713.0" font-size="12" font-weight="500" fill="#16191f" text-anchor="middle" >Manager (ACM)</text>
+<text x="366.0" y="728.0" font-size="11" font-weight="400" fill="#545b64" text-anchor="middle" >TLS certificate for the ALB</text>
+<rect x="980" y="142" width="500" height="156" rx="0" fill="none" stroke="#dd344c" stroke-width="1.25" stroke-dasharray="6 4"/>
+<rect x="1068" y="160" width="52" height="52" rx="2" fill="#dd344c"/>
+<g transform="translate(1068,160) scale(1.0000)" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="15" y="16" width="22" height="22" rx="3"/><circle cx="26" cy="26" r="5"/><path d="M26 31v5M23 34h6"/></g>
+<text x="1094.0" y="228.0" font-size="12" font-weight="600" fill="#16191f" text-anchor="middle" >AWS Secrets</text>
+<text x="1094.0" y="243.0" font-size="12" font-weight="500" fill="#16191f" text-anchor="middle" >Manager</text>
+<rect x="1290" y="160" width="52" height="52" rx="2" fill="#dd344c"/>
+<g transform="translate(1290,160) scale(1.0000)" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="20" cy="22" r="6"/><path d="M24 26l14 14M32 34l4-4M36 38l3-3"/></g>
+<text x="1316.0" y="228.0" font-size="12" font-weight="600" fill="#16191f" text-anchor="middle" >AWS Key Management</text>
+<text x="1316.0" y="243.0" font-size="12" font-weight="500" fill="#16191f" text-anchor="middle" >Service (AWS KMS)</text>
+<rect x="530" y="348" width="1270" height="1028" rx="0" fill="none" stroke="#8c4fff" stroke-width="1.5"/>
+<rect x="530" y="348" width="22" height="22" rx="1" fill="#8c4fff"/>
+<g transform="translate(533,351)" fill="none" stroke="#fff" stroke-width="1.4"><rect x="2" y="4" width="12" height="9" rx="1"/><path d="M5 4V2.5h6V4"/></g>
+<text x="560.0" y="364.0" font-size="13" font-weight="600" fill="#16191f" text-anchor="start" >Virtual private cloud (VPC)</text>
+<circle cx="1230" cy="348" r="16" fill="#ffffff" stroke="#8c4fff" stroke-width="1.6"/>
+<g transform="translate(1221,339)" fill="none" stroke="#8c4fff" stroke-width="1.6"><rect x="3" y="3" width="12" height="12" rx="1"/><path d="M9 6v6M6 9h6"/></g>
+<text x="1254.0" y="336.0" font-size="11" font-weight="500" fill="#16191f" text-anchor="start" >VPC Interface Endpoint</text>
+<rect x="562" y="396" width="1206" height="636" rx="0" fill="none" stroke="#00a4a6" stroke-width="1.25"/>
+<rect x="562" y="396" width="22" height="22" rx="1" fill="#00a4a6"/>
+<g transform="translate(566,399)" fill="none" stroke="#fff" stroke-width="1.5"><rect x="2" y="7" width="10" height="8" rx="1"/><path d="M4 7V5a3 3 0 0 1 6 0v2"/></g>
+<text x="592.0" y="412.0" font-size="12.5" font-weight="600" fill="#16191f" text-anchor="start" >Private subnet</text>
+<rect x="562" y="1090" width="1206" height="258" rx="0" fill="none" stroke="#7aa116" stroke-width="1.25"/>
+<rect x="562" y="1090" width="22" height="22" rx="1" fill="#7aa116"/>
+<g transform="translate(566,1093)" fill="none" stroke="#fff" stroke-width="1.5"><rect x="2" y="7" width="10" height="8" rx="1"/><path d="M4 7V5a3 3 0 0 1 6 0"/></g>
+<text x="592.0" y="1106.0" font-size="12.5" font-weight="600" fill="#16191f" text-anchor="start" >Public subnet</text>
+<circle cx="530" cy="1214" r="16" fill="#ffffff" stroke="#8c4fff" stroke-width="1.6"/>
+<g transform="translate(520,1204)" fill="none" stroke="#8c4fff" stroke-width="1.6" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><path d="M3 10h14M10 3c2.4 2.2 3.6 4.6 3.6 7s-1.2 4.8-3.6 7c-2.4-2.2-3.6-4.6-3.6-7S7.6 5.2 10 3z"/></g>
+<text x="476.0" y="1176.0" font-size="11" font-weight="500" fill="#16191f" text-anchor="end" >Internet gateway</text>
+<circle cx="1800" cy="690" r="16" fill="#ffffff" stroke="#8c4fff" stroke-width="1.6"/>
+<g transform="translate(1791,681)" fill="none" stroke="#8c4fff" stroke-width="1.6" stroke-linecap="round"><path d="M4 9h10M11 6l3 3-3 3"/><circle cx="9" cy="9" r="7"/></g>
+<text x="1824.0" y="730.0" font-size="11" font-weight="500" fill="#16191f" text-anchor="start" >VPC Gateway Endpoint</text>
+<rect x="584" y="444" width="316" height="156" rx="0" fill="none" stroke="#dd344c" stroke-width="1.15"/>
+<text x="596.0" y="462.0" font-size="11" font-weight="600" fill="#dd344c" text-anchor="start" >Security group · sg-cm</text>
+<rect x="728" y="482" width="52" height="52" rx="2" fill="#ed7100"/>
+<g transform="translate(728,482) scale(1.0000)" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="13" y="13" width="26" height="26" rx="2"/><rect x="19" y="19" width="14" height="14" rx="1"/><path d="M19 13v-3M26 13v-3M33 13v-3M19 42v-3M26 42v-3M33 42v-3M13 19h-3M13 26h-3M13 33h-3M42 19h-3M42 26h-3M42 33h-3"/></g>
+<text x="754.0" y="550.0" font-size="12" font-weight="600" fill="#16191f" text-anchor="middle" >EC2 · Cluster Manager</text>
+<text x="754.0" y="565.0" font-size="11" font-weight="400" fill="#545b64" text-anchor="middle" >License Manager · MC</text>
+<rect x="584" y="612" width="316" height="156" rx="0" fill="none" stroke="#dd344c" stroke-width="1.15"/>
+<text x="596.0" y="630.0" font-size="11" font-weight="600" fill="#dd344c" text-anchor="start" >Security group · sg-ds</text>
+<rect x="728" y="650" width="52" height="52" rx="2" fill="#ed7100"/>
+<g transform="translate(728,650) scale(1.0000)" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="13" y="13" width="26" height="26" rx="2"/><rect x="19" y="19" width="14" height="14" rx="1"/><path d="M19 13v-3M26 13v-3M33 13v-3M19 42v-3M26 42v-3M33 42v-3M13 19h-3M13 26h-3M13 33h-3M42 19h-3M42 26h-3M42 33h-3"/></g>
+<text x="754.0" y="718.0" font-size="12" font-weight="600" fill="#16191f" text-anchor="middle" >EC2 · Deployment Server</text>
+<text x="754.0" y="733.0" font-size="11" font-weight="400" fill="#545b64" text-anchor="middle" >Agent management</text>
+<rect x="584" y="780" width="316" height="156" rx="0" fill="none" stroke="#dd344c" stroke-width="1.15"/>
+<text x="596.0" y="798.0" font-size="11" font-weight="600" fill="#dd344c" text-anchor="start" >Security group · sg-fwd</text>
+<rect x="728" y="818" width="52" height="52" rx="2" fill="#ed7100"/>
+<g transform="translate(728,818) scale(1.0000)" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="13" y="13" width="26" height="26" rx="2"/><rect x="19" y="19" width="14" height="14" rx="1"/><path d="M19 13v-3M26 13v-3M33 13v-3M19 42v-3M26 42v-3M33 42v-3M13 19h-3M13 26h-3M13 33h-3M42 19h-3M42 26h-3M42 33h-3"/></g>
+<text x="754.0" y="886.0" font-size="12" font-weight="600" fill="#16191f" text-anchor="middle" >EC2 · Heavy Forwarder</text>
+<text x="754.0" y="901.0" font-size="11" font-weight="400" fill="#545b64" text-anchor="middle" >SC4S · syslog / HEC</text>
+<rect x="960" y="444" width="320" height="492" rx="0" fill="none" stroke="#dd344c" stroke-width="1.15"/>
+<text x="972.0" y="462.0" font-size="11" font-weight="600" fill="#dd344c" text-anchor="start" >Security group · sg-indexer</text>
+<rect x="1094.0" y="486" width="52" height="52" rx="2" fill="#ed7100"/>
+<g transform="translate(1094.0,486) scale(1.0000)" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="13" y="13" width="26" height="26" rx="2"/><rect x="19" y="19" width="14" height="14" rx="1"/><path d="M19 13v-3M26 13v-3M33 13v-3M19 42v-3M26 42v-3M33 42v-3M13 19h-3M13 26h-3M13 33h-3M42 19h-3M42 26h-3M42 33h-3"/></g>
+<text x="1120.0" y="554.0" font-size="12" font-weight="600" fill="#16191f" text-anchor="middle" >EC2 · Indexer Peer 1</text>
+<text x="1120.0" y="569.0" font-size="11" font-weight="400" fill="#545b64" text-anchor="middle" >Clustered indexer</text>
+<rect x="1094.0" y="630" width="52" height="52" rx="2" fill="#ed7100"/>
+<g transform="translate(1094.0,630) scale(1.0000)" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="13" y="13" width="26" height="26" rx="2"/><rect x="19" y="19" width="14" height="14" rx="1"/><path d="M19 13v-3M26 13v-3M33 13v-3M19 42v-3M26 42v-3M33 42v-3M13 19h-3M13 26h-3M13 33h-3M42 19h-3M42 26h-3M42 33h-3"/></g>
+<text x="1120.0" y="698.0" font-size="12" font-weight="600" fill="#16191f" text-anchor="middle" >EC2 · Indexer Peer 2</text>
+<text x="1120.0" y="713.0" font-size="11" font-weight="400" fill="#545b64" text-anchor="middle" >Clustered indexer</text>
+<rect x="1094.0" y="774" width="52" height="52" rx="2" fill="#ed7100"/>
+<g transform="translate(1094.0,774) scale(1.0000)" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="13" y="13" width="26" height="26" rx="2"/><rect x="19" y="19" width="14" height="14" rx="1"/><path d="M19 13v-3M26 13v-3M33 13v-3M19 42v-3M26 42v-3M33 42v-3M13 19h-3M13 26h-3M13 33h-3M42 19h-3M42 26h-3M42 33h-3"/></g>
+<text x="1120.0" y="842.0" font-size="12" font-weight="600" fill="#16191f" text-anchor="middle" >EC2 · Indexer Peer 3</text>
+<text x="1120.0" y="857.0" font-size="11" font-weight="400" fill="#545b64" text-anchor="middle" >Clustered indexer</text>
+<rect x="1340" y="444" width="400" height="492" rx="0" fill="none" stroke="#dd344c" stroke-width="1.15"/>
+<text x="1352.0" y="462.0" font-size="11" font-weight="600" fill="#dd344c" text-anchor="start" >Security group · sg-searchhead</text>
+<rect x="1464" y="486" width="52" height="52" rx="2" fill="#ed7100"/>
+<g transform="translate(1464,486) scale(1.0000)" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="13" y="13" width="26" height="26" rx="2"/><rect x="19" y="19" width="14" height="14" rx="1"/><path d="M19 13v-3M26 13v-3M33 13v-3M19 42v-3M26 42v-3M33 42v-3M13 19h-3M13 26h-3M13 33h-3M42 19h-3M42 26h-3M42 33h-3"/></g>
+<text x="1490.0" y="554.0" font-size="12" font-weight="600" fill="#16191f" text-anchor="middle" >EC2 · Search Head 1</text>
+<text x="1490.0" y="569.0" font-size="11" font-weight="400" fill="#545b64" text-anchor="middle" >Ad hoc · reports</text>
+<rect x="1464" y="620" width="52" height="52" rx="2" fill="#ed7100"/>
+<g transform="translate(1464,620) scale(1.0000)" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="13" y="13" width="26" height="26" rx="2"/><rect x="19" y="19" width="14" height="14" rx="1"/><path d="M19 13v-3M26 13v-3M33 13v-3M19 42v-3M26 42v-3M33 42v-3M13 19h-3M13 26h-3M13 33h-3M42 19h-3M42 26h-3M42 33h-3"/></g>
+<text x="1490.0" y="688.0" font-size="12" font-weight="600" fill="#16191f" text-anchor="middle" >EC2 · Search Head 2</text>
+<text x="1490.0" y="703.0" font-size="11" font-weight="400" fill="#545b64" text-anchor="middle" >Scheduled · dashboards</text>
+<rect x="1536" y="736" width="172" height="176" rx="0" fill="none" stroke="#dd344c" stroke-width="1.15" stroke-dasharray="5 4"/>
+<text x="1548.0" y="754.0" font-size="10.5" font-weight="600" fill="#dd344c" text-anchor="start" >C11 only</text>
+<rect x="1596" y="766" width="52" height="52" rx="2" fill="#ed7100"/>
+<g transform="translate(1596,766) scale(1.0000)" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="13" y="13" width="26" height="26" rx="2"/><rect x="19" y="19" width="14" height="14" rx="1"/><path d="M19 13v-3M26 13v-3M33 13v-3M19 42v-3M26 42v-3M33 42v-3M13 19h-3M13 26h-3M13 33h-3M42 19h-3M42 26h-3M42 33h-3"/></g>
+<text x="1622.0" y="834.0" font-size="12" font-weight="600" fill="#16191f" text-anchor="middle" >EC2 · ES Search Head</text>
+<text x="1622.0" y="849.0" font-size="11" font-weight="400" fill="#545b64" text-anchor="middle" >Enterprise Security</text>
+<rect x="1492" y="948" width="28" height="28" rx="2" fill="#8c4fff"/>
+<g transform="translate(1492,948) scale(0.5385)" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="13" y="14" width="26" height="24" rx="1"/><path d="M13 22h26M13 30h26M22 14v24"/></g>
+<text x="1526.0" y="966.0" font-size="10.5" font-weight="500" fill="#16191f" text-anchor="start" >Route table</text>
+<rect x="1604" y="948" width="28" height="28" rx="2" fill="#8c4fff"/>
+<g transform="translate(1604,948) scale(0.5385)" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M26 12l12 5v9c0 8-5 13-12 16-7-3-12-8-12-16v-9z"/><path d="M20 26h12M26 20v12"/></g>
+<text x="1638.0" y="966.0" font-size="10.5" font-weight="500" fill="#16191f" text-anchor="start" >Network ACL</text>
+<rect x="586" y="1124" width="330" height="146" rx="0" fill="none" stroke="#dd344c" stroke-width="1.15"/>
+<text x="598.0" y="1142.0" font-size="11" font-weight="600" fill="#dd344c" text-anchor="start" >Security group · sg-bastion</text>
+<rect x="644" y="1164" width="52" height="52" rx="2" fill="#8c4fff"/>
+<g transform="translate(644,1164) scale(1.0000)" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="12" y="18" width="28" height="18" rx="3"/><path d="M18 27h16M22 23v8M30 23v8"/><path d="M20 18v-3a6 6 0 0 1 12 0v3"/></g>
+<text x="670.0" y="1232.0" font-size="12" font-weight="600" fill="#16191f" text-anchor="middle" >AWS Client VPN</text>
+<text x="670.0" y="1247.0" font-size="11" font-weight="400" fill="#545b64" text-anchor="middle" >Analyst access</text>
+<rect x="810" y="1164" width="52" height="52" rx="2" fill="#ed7100"/>
+<g transform="translate(810,1164) scale(1.0000)" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="13" y="13" width="26" height="26" rx="2"/><rect x="19" y="19" width="14" height="14" rx="1"/><path d="M19 13v-3M26 13v-3M33 13v-3M19 42v-3M26 42v-3M33 42v-3M13 19h-3M13 26h-3M13 33h-3M42 19h-3M42 26h-3M42 33h-3"/></g>
+<text x="836.0" y="1232.0" font-size="12" font-weight="600" fill="#16191f" text-anchor="middle" >EC2 · Bastion</text>
+<text x="836.0" y="1247.0" font-size="11" font-weight="400" fill="#545b64" text-anchor="middle" >Admin jump host</text>
+<rect x="960" y="1164" width="52" height="52" rx="2" fill="#8c4fff"/>
+<g transform="translate(960,1164) scale(1.0000)" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="26" cy="26" r="6"/><circle cx="14" cy="14" r="3.5"/><circle cx="38" cy="14" r="3.5"/><circle cx="14" cy="38" r="3.5"/><circle cx="38" cy="38" r="3.5"/><path d="M17 17l5 5M35 17l-5 5M17 35l5-5M35 35l-5-5"/></g>
+<text x="986.0" y="1232.0" font-size="12" font-weight="600" fill="#16191f" text-anchor="middle" >Application Load</text>
+<text x="986.0" y="1247.0" font-size="12" font-weight="500" fill="#16191f" text-anchor="middle" >Balancer</text>
+<text x="986.0" y="1262.0" font-size="11" font-weight="400" fill="#545b64" text-anchor="middle" >Splunk Web · HTTPS</text>
+<rect x="1168" y="1164" width="52" height="52" rx="2" fill="#8c4fff"/>
+<g transform="translate(1168,1164) scale(1.0000)" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="26" cy="26" r="6"/><circle cx="14" cy="14" r="3.5"/><circle cx="38" cy="14" r="3.5"/><circle cx="14" cy="38" r="3.5"/><circle cx="38" cy="38" r="3.5"/><path d="M17 17l5 5M35 17l-5 5M17 35l5-5M35 35l-5-5"/></g>
+<text x="1194.0" y="1232.0" font-size="12" font-weight="600" fill="#16191f" text-anchor="middle" >Network Load</text>
+<text x="1194.0" y="1247.0" font-size="12" font-weight="500" fill="#16191f" text-anchor="middle" >Balancer</text>
+<text x="1194.0" y="1262.0" font-size="11" font-weight="400" fill="#545b64" text-anchor="middle" >Forwarder ingest</text>
+<rect x="1388" y="1164" width="52" height="52" rx="2" fill="#8c4fff"/>
+<g transform="translate(1388,1164) scale(1.0000)" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 20h18M28 15l6 5-6 5M38 32H20M24 27l-6 5 6 5"/></g>
+<text x="1414.0" y="1232.0" font-size="12" font-weight="600" fill="#16191f" text-anchor="middle" >NAT gateway</text>
+<text x="1414.0" y="1247.0" font-size="11" font-weight="400" fill="#545b64" text-anchor="middle" >Private egress</text>
+<rect x="1548" y="1222" width="28" height="28" rx="2" fill="#8c4fff"/>
+<g transform="translate(1548,1222) scale(0.5385)" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="13" y="14" width="26" height="24" rx="1"/><path d="M13 22h26M13 30h26M22 14v24"/></g>
+<text x="1582.0" y="1240.0" font-size="10.5" font-weight="500" fill="#16191f" text-anchor="start" >Route table</text>
+<rect x="1548" y="1264" width="28" height="28" rx="2" fill="#8c4fff"/>
+<g transform="translate(1548,1264) scale(0.5385)" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M26 12l12 5v9c0 8-5 13-12 16-7-3-12-8-12-16v-9z"/><path d="M20 26h12M26 20v12"/></g>
+<text x="1582.0" y="1282.0" font-size="10.5" font-weight="500" fill="#16191f" text-anchor="start" >Network ACL</text>
+<rect x="1968" y="600" width="52" height="52" rx="2" fill="#7aa116"/>
+<g transform="translate(1968,600) scale(1.0000)" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 18l12-5 12 5v16l-12 5-12-5z"/><path d="M14 18l12 5 12-5M26 23v16"/></g>
+<text x="1994.0" y="668.0" font-size="12" font-weight="600" fill="#16191f" text-anchor="middle" >Amazon S3</text>
+<text x="1994.0" y="683.0" font-size="11" font-weight="400" fill="#545b64" text-anchor="middle" >SmartStore · Warm/Cold</text>
+<rect x="1968" y="790" width="52" height="52" rx="2" fill="#7aa116"/>
+<g transform="translate(1968,790) scale(1.0000)" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 18l12-5 12 5v16l-12 5-12-5z"/><path d="M14 18l12 5 12-5M26 23v16"/></g>
+<text x="1994.0" y="858.0" font-size="12" font-weight="600" fill="#16191f" text-anchor="middle" >Amazon S3</text>
+<text x="1994.0" y="873.0" font-size="11" font-weight="400" fill="#545b64" text-anchor="middle" >Terraform state · artifacts</text>
+<rect x="562" y="1400" width="760" height="132" rx="0" fill="none" stroke="#dd344c" stroke-width="1.25" stroke-dasharray="6 4"/>
+<text x="578.0" y="1418.0" font-size="11" font-weight="600" fill="#dd344c" text-anchor="start" >Security &amp; access</text>
+<rect x="610" y="1430" width="48" height="48" rx="2" fill="#dd344c"/>
+<g transform="translate(610,1430) scale(0.9231)" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="26" cy="18" r="5"/><path d="M16 38c1-7 5-10 10-10s9 3 10 10"/><path d="M34 30l6 6M38 28l4 2"/></g>
+<text x="634.0" y="1494.0" font-size="12" font-weight="600" fill="#16191f" text-anchor="middle" >AWS IAM</text>
+<rect x="790" y="1430" width="48" height="48" rx="2" fill="#dd344c"/>
+<g transform="translate(790,1430) scale(0.9231)" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="13" y="14" width="26" height="18" rx="2"/><path d="M18 20h8M18 25h12M22 36h8M26 32v4"/></g>
+<text x="814.0" y="1494.0" font-size="12" font-weight="600" fill="#16191f" text-anchor="middle" >AWS Systems</text>
+<text x="814.0" y="1509.0" font-size="12" font-weight="500" fill="#16191f" text-anchor="middle" >Manager (SSM)</text>
+<rect x="980" y="1430" width="48" height="48" rx="2" fill="#dd344c"/>
+<g transform="translate(980,1430) scale(0.9231)" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 14h14l6 6v18H16z"/><path d="M30 14v6h6M20 26h12M20 31h12M20 36h8"/></g>
+<text x="1004.0" y="1494.0" font-size="12" font-weight="600" fill="#16191f" text-anchor="middle" >AWS CloudTrail</text>
+<rect x="1160" y="1430" width="48" height="48" rx="2" fill="#dd344c"/>
+<g transform="translate(1160,1430) scale(0.9231)" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M26 12l12 5v9c0 8-5 13-12 16-7-3-12-8-12-16v-9z"/><circle cx="26" cy="25" r="4"/><path d="M26 29v5"/></g>
+<text x="1184.0" y="1494.0" font-size="12" font-weight="600" fill="#16191f" text-anchor="middle" >Amazon GuardDuty</text>
+<rect x="1360" y="1400" width="440" height="132" rx="0" fill="none" stroke="#d97706" stroke-width="1.25" stroke-dasharray="6 4"/>
+<text x="1376.0" y="1418.0" font-size="11" font-weight="600" fill="#d97706" text-anchor="start" >Observability</text>
+<rect x="1430" y="1430" width="48" height="48" rx="2" fill="#e7157b"/>
+<g transform="translate(1430,1430) scale(0.9231)" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="26" cy="28" r="11"/><path d="M26 28l6-6M18 18c-3-4 1-8 5-6M34 18c3-4-1-8-5-6"/></g>
+<text x="1454.0" y="1494.0" font-size="12" font-weight="600" fill="#16191f" text-anchor="middle" >Amazon CloudWatch</text>
+<rect x="1630" y="1430" width="48" height="48" rx="2" fill="#8c4fff"/>
+<g transform="translate(1630,1430) scale(0.9231)" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 18h16M26 14l6 4-6 4M38 34H22M26 30l-6 4 6 4"/></g>
+<text x="1654.0" y="1494.0" font-size="12" font-weight="600" fill="#16191f" text-anchor="middle" >VPC Flow Logs</text>
+<text x="36.0" y="108.0" font-size="13" font-weight="700" fill="#16191f" text-anchor="start" >DevOps / IaC Workflow</text>
+<rect x="84" y="128" width="52" height="52" rx="2" fill="#24292f"/>
+<g transform="translate(84,128) scale(1.0000)" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="16" r="4"/><circle cx="18" cy="36" r="4"/><circle cx="34" cy="26" r="4"/><path d="M18 20v12M22 26h8"/></g>
+<text x="110.0" y="196.0" font-size="12" font-weight="600" fill="#16191f" text-anchor="middle" >GitHub / CI</text>
+<path d="M110 214 L110 246" fill="none" stroke="#232f3e" stroke-width="1.25" stroke-linejoin="miter" marker-end="url(#ov)"/>
+<rect x="84" y="252" width="52" height="52" rx="2" fill="#5c4ee5"/>
+<g transform="translate(84,252) scale(1.0000)" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 14l8 4.5v9L18 23zM28 19.5l8 4.5v9l-8-4.5zM18 26l8 4.5v9L18 35z" fill="#fff" stroke="none"/></g>
+<text x="110.0" y="320.0" font-size="12" font-weight="600" fill="#16191f" text-anchor="middle" >Terraform</text>
+<path d="M110 338 L110 370" fill="none" stroke="#232f3e" stroke-width="1.25" stroke-linejoin="miter" marker-end="url(#ov)"/>
+<rect x="84" y="376" width="52" height="52" rx="2" fill="#1a1a1a"/>
+<g transform="translate(84,376) scale(1.0000)" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="26" cy="26" r="12"/><path d="M26 16v8l7 10M26 24l-7 10"/><circle cx="26" cy="26" r="2.2" fill="#fff" stroke="none"/></g>
+<text x="110.0" y="444.0" font-size="12" font-weight="600" fill="#16191f" text-anchor="middle" >Ansible</text>
+<text x="110.0" y="459.0" font-size="11" font-weight="400" fill="#545b64" text-anchor="middle" >Configures Splunk</text>
+<text x="36.0" y="500.0" font-size="13" font-weight="700" fill="#16191f" text-anchor="start" >Users &amp; Sources</text>
+<rect x="84" y="520" width="52" height="52" rx="2" fill="#ffffff"/>
+<g transform="translate(84,520) scale(1.0000)" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="26" cy="18" r="6"/><path d="M14 40c1.5-8 6-12 12-12s10.5 4 12 12"/></g>
+<rect x="84" y="520" width="52" height="52" rx="2" fill="#ffffff" stroke="#232f3e" stroke-width="1.4"/>
+<g transform="translate(84,520)" fill="none" stroke="#232f3e" stroke-width="2" stroke-linecap="round"><circle cx="26" cy="18" r="6"/><path d="M14 40c1.5-8 6-12 12-12s10.5 4 12 12"/></g>
+<text x="110.0" y="588.0" font-size="12" font-weight="600" fill="#16191f" text-anchor="middle" >Platform Engineer</text>
+<rect x="84" y="640" width="52" height="52" rx="2" fill="#ffffff" stroke="#232f3e" stroke-width="1.4"/>
+<g transform="translate(84,640)" fill="none" stroke="#232f3e" stroke-width="2" stroke-linecap="round"><circle cx="20" cy="18" r="5"/><circle cx="33" cy="19" r="4.2"/><path d="M10 39c1-7 5-10 10-10s9 3 10 10M30 30c4 0 8 2.5 9 9"/></g>
+<text x="110.0" y="708.0" font-size="12" font-weight="600" fill="#16191f" text-anchor="middle" >SOC Analysts</text>
+<rect x="84" y="760" width="52" height="52" rx="2" fill="#ffffff" stroke="#232f3e" stroke-width="1.4"/>
+<g transform="translate(84,760)" fill="none" stroke="#232f3e" stroke-width="2" stroke-linecap="round"><ellipse cx="26" cy="16" rx="11" ry="4.5"/><path d="M15 16v8c0 2.5 5 4.5 11 4.5s11-2 11-4.5v-8M15 24v8c0 2.5 5 4.5 11 4.5s11-2 11-4.5v-8"/></g>
+<text x="110.0" y="828.0" font-size="12" font-weight="600" fill="#16191f" text-anchor="middle" >Data Sources</text>
+<g transform="translate(62,1182)" fill="#ffffff" stroke="#232f3e" stroke-width="1.6" stroke-linejoin="round">
+<path d="M18 46c-8 0-14-6-14-13 0-6 4-11 10-12 1-8 8-14 16-14 7 0 13 4 15 10 2-1 4-2 7-2 7 0 12 5 12 12 0 1 0 2-.2 3 5 1 8 5 8 10 0 6-5 11-12 11H18z"/>
+</g>
+<text x="110.0" y="1258.0" font-size="12" font-weight="600" fill="#16191f" text-anchor="middle" >Public Internet</text>
+<path d="M168 1210 L512 1210" fill="none" stroke="#232f3e" stroke-width="1.25" stroke-linejoin="miter" marker-end="url(#ov)"/>
+<path d="M530 1230 L530 1308 L1364 1308 L1364 1190 L1386 1190" fill="none" stroke="#232f3e" stroke-width="1.25" stroke-linejoin="miter" marker-end="url(#ov)"/>
+<path d="M1230 298 L1230 330" fill="none" stroke="#232f3e" stroke-width="1.25" stroke-linejoin="miter" marker-end="url(#ov)"/>
+<path d="M1230 364 L1230 392" fill="none" stroke="#232f3e" stroke-width="1.25" stroke-linejoin="miter" marker-end="url(#ov)"/>
+<path d="M1816 690 L1916 690 L1916 626 L1966 626" fill="none" stroke="#232f3e" stroke-width="1.25" stroke-linejoin="miter" marker-end="url(#ov)"/>
+<path d="M1140 936 L1140 1072 L1768 1072 L1768 690 L1782 690" fill="none" stroke="#232f3e" stroke-width="1.25" stroke-linejoin="miter" marker-end="url(#ov)"/>
+<path d="M136 666 L259 666 L259 256 L338 256" fill="none" stroke="#232f3e" stroke-width="1.25" stroke-linejoin="miter" marker-end="url(#ov)"/>
+<path d="M136 546 L214 546 L214 1322 L604 1322 L604 1190 L642 1190" fill="none" stroke="#232f3e" stroke-width="1.25" stroke-linejoin="miter" marker-end="url(#ov)"/>
+<path d="M136 786 L196 786 L196 1336 L1090 1336 L1090 1190 L1166 1190" fill="none" stroke="#232f3e" stroke-width="1.25" stroke-linejoin="miter" marker-end="url(#ov)"/>
+<path d="M136 402 L178 402 L178 1294 L752 1294 L752 1190 L808 1190" fill="none" stroke="#232f3e" stroke-width="1.25" stroke-linejoin="miter" marker-end="url(#ov)"/>
+<path d="M136 278 L206 278 L206 92 L860 92 L860 346" fill="none" stroke="#232f3e" stroke-width="1.25" stroke-linejoin="miter" marker-end="url(#ov)"/>
+<path d="M860 92 L2080 92 L2080 816 L2022 816" fill="none" stroke="#232f3e" stroke-width="1.25" stroke-linejoin="miter" marker-end="url(#ov)"/>
+<rect x="557.0" y="84.0" width="166.0" height="16" rx="3" fill="#ffffff" stroke="#e5e7eb" stroke-width="0.6"/>
+<text x="640.0" y="95.6" font-size="10.5" font-weight="600" fill="#16191f" text-anchor="middle" >Provisions AWS resources</text>
+<text x="2100.0" y="440.0" font-size="10.5" font-weight="500" fill="#545b64" text-anchor="start" >Remote state</text>
+<text x="2100.0" y="454.0" font-size="10.5" font-weight="500" fill="#545b64" text-anchor="start" >+ lock</text>
+<path d="M986 1164 L986 1058 L1420 1058 L1420 938" fill="none" stroke="#232f3e" stroke-width="1.25" stroke-linejoin="miter" marker-end="url(#ov)"/>
+<path d="M1194 1164 L1194 1046 L756 1046 L756 938" fill="none" stroke="#232f3e" stroke-width="1.25" stroke-linejoin="miter" marker-end="url(#ov)"/>
+<path d="M900 850 L960 850" fill="none" stroke="#232f3e" stroke-width="1.25" stroke-linejoin="miter" marker-end="url(#ov)"/>
+<path d="M900 520 L960 520" fill="none" stroke="#232f3e" stroke-width="1.25" stroke-linejoin="miter" marker-end="url(#ov)"/>
+<path d="M1340 560 L1280 560" fill="none" stroke="#232f3e" stroke-width="1.25" stroke-linejoin="miter" marker-end="url(#ov)"/>
+<rect x="913.0" y="512.0" width="34.0" height="16" rx="3" fill="#ffffff" stroke="#e5e7eb" stroke-width="0.6"/>
+<text x="930.0" y="523.6" font-size="10.5" font-weight="600" fill="#16191f" text-anchor="middle" >8089</text>
+<rect x="913.0" y="842.0" width="34.0" height="16" rx="3" fill="#ffffff" stroke="#e5e7eb" stroke-width="0.6"/>
+<text x="930.0" y="853.6" font-size="10.5" font-weight="600" fill="#16191f" text-anchor="middle" >9997</text>
+<rect x="1293.0" y="552.0" width="34.0" height="16" rx="3" fill="#ffffff" stroke="#e5e7eb" stroke-width="0.6"/>
+<text x="1310.0" y="563.6" font-size="10.5" font-weight="600" fill="#16191f" text-anchor="middle" >8089</text>
+<rect x="1402.0" y="976.0" width="36.0" height="16" rx="3" fill="#ffffff" stroke="#e5e7eb" stroke-width="0.6"/>
+<text x="1420.0" y="987.6" font-size="10.5" font-weight="600" fill="#16191f" text-anchor="middle" >8000</text>
+<rect x="738.0" y="976.0" width="36.0" height="16" rx="3" fill="#ffffff" stroke="#e5e7eb" stroke-width="0.6"/>
+<text x="756.0" y="987.6" font-size="10.5" font-weight="600" fill="#16191f" text-anchor="middle" >9997</text>
+<rect x="707.0" y="1182.0" width="34.0" height="16" rx="3" fill="#ffffff" stroke="#e5e7eb" stroke-width="0.6"/>
+<text x="724.0" y="1193.6" font-size="10.5" font-weight="600" fill="#16191f" text-anchor="middle" >1194</text>
+<rect x="220.0" y="1202.0" width="32.0" height="16" rx="3" fill="#ffffff" stroke="#e5e7eb" stroke-width="0.6"/>
+<text x="236.0" y="1213.6" font-size="10.5" font-weight="600" fill="#16191f" text-anchor="middle" >443</text>
+<circle cx="232" cy="196" r="11" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="1"/>
+<text x="232.0" y="200.2" font-size="12" font-weight="700" fill="#232f3e" text-anchor="middle" >1</text>
+<circle cx="214" cy="1362" r="11" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="1"/>
+<text x="214.0" y="1366.2" font-size="12" font-weight="700" fill="#232f3e" text-anchor="middle" >2</text>
+<circle cx="300" cy="640" r="11" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="1"/>
+<text x="300.0" y="644.2" font-size="12" font-weight="700" fill="#232f3e" text-anchor="middle" >3</text>
+<circle cx="236" cy="812" r="11" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="1"/>
+<text x="236.0" y="816.2" font-size="12" font-weight="700" fill="#232f3e" text-anchor="middle" >4</text>
+<circle cx="1270" cy="318" r="11" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="1"/>
+<text x="1270.0" y="322.2" font-size="12" font-weight="700" fill="#232f3e" text-anchor="middle" >5</text>
+<circle cx="1862" cy="666" r="11" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="1"/>
+<text x="1862.0" y="670.2" font-size="12" font-weight="700" fill="#232f3e" text-anchor="middle" >6</text>
+<circle cx="372" cy="1188" r="11" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="1"/>
+<text x="372.0" y="1192.2" font-size="12" font-weight="700" fill="#232f3e" text-anchor="middle" >7</text>
+<rect x="32" y="1610" width="2336" height="148" rx="0" fill="#fafafa" stroke="#d5dbdb" stroke-width="1"/>
+<text x="48.0" y="1634.0" font-size="13" font-weight="700" fill="#16191f" text-anchor="start" >Numbered flows</text>
+<circle cx="60" cy="1656" r="11" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="1"/>
+<text x="60.0" y="1660.2" font-size="12" font-weight="700" fill="#232f3e" text-anchor="middle" >1</text>
+<text x="80.0" y="1660.0" font-size="12" font-weight="400" fill="#16191f" text-anchor="start" >Terraform provisions the AWS foundation; Ansible configures Splunk through the bastion or SSM.</text>
+<circle cx="60" cy="1680" r="11" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="1"/>
+<text x="60.0" y="1684.2" font-size="12" font-weight="700" fill="#232f3e" text-anchor="middle" >2</text>
+<text x="80.0" y="1684.0" font-size="12" font-weight="400" fill="#16191f" text-anchor="start" >Platform engineers reach the bastion over Client VPN in the public subnet.</text>
+<circle cx="60" cy="1704" r="11" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="1"/>
+<text x="60.0" y="1708.2" font-size="12" font-weight="700" fill="#232f3e" text-anchor="middle" >3</text>
+<text x="80.0" y="1708.0" font-size="12" font-weight="400" fill="#16191f" text-anchor="start" >SOC analysts reach Splunk Web through Route 53, AWS WAF, and the Application Load Balancer.</text>
+<circle cx="60" cy="1728" r="11" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="1"/>
+<text x="60.0" y="1732.2" font-size="12" font-weight="700" fill="#232f3e" text-anchor="middle" >4</text>
+<text x="80.0" y="1732.0" font-size="12" font-weight="400" fill="#16191f" text-anchor="start" >Data sources send events through the Network Load Balancer to the Heavy Forwarder, then to indexers.</text>
+<circle cx="1220" cy="1656" r="11" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="1"/>
+<text x="1220.0" y="1660.2" font-size="12" font-weight="700" fill="#232f3e" text-anchor="middle" >5</text>
+<text x="1240.0" y="1660.0" font-size="12" font-weight="400" fill="#16191f" text-anchor="start" >Secrets Manager and KMS are reached privately through the VPC interface endpoint.</text>
+<circle cx="1220" cy="1680" r="11" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="1"/>
+<text x="1220.0" y="1684.2" font-size="12" font-weight="700" fill="#232f3e" text-anchor="middle" >6</text>
+<text x="1240.0" y="1684.0" font-size="12" font-weight="400" fill="#16191f" text-anchor="start" >Indexers use the VPC gateway endpoint for SmartStore on Amazon S3.</text>
+<circle cx="1220" cy="1704" r="11" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="1"/>
+<text x="1220.0" y="1708.2" font-size="12" font-weight="700" fill="#232f3e" text-anchor="middle" >7</text>
+<text x="1240.0" y="1708.0" font-size="12" font-weight="400" fill="#16191f" text-anchor="start" >The internet gateway and NAT gateway provide controlled public access and private egress.</text>
+</svg>

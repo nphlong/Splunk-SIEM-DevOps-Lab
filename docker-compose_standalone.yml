@@ -1,5 +1,9 @@
 version: '3.8'
 
+# Unused by the AWS Terraform/Ansible C1 lab path.
+# Kept as a leftover local Docker experiment for a standalone Splunk container.
+# The runnable lab is provisioned from terraform/ and configured from ansible/.
+
 services:
   splunk:
     image: splunk/splunk:latest

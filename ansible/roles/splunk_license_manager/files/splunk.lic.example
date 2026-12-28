@@ -1,0 +1,6 @@
+# Example only. This is not a usable Splunk license.
+# Copy your local developer license to this directory as:
+#   ansible/roles/splunk_license_manager/files/splunk.lic
+# splunk.lic is gitignored and is never committed.
+# If the file is absent, the license manager role skips install and continues.
+<SPLUNK_BRING_YOUR_OWN_LICENSE>
