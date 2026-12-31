@@ -42,7 +42,7 @@ This Docker lab uses local Terraform plus Ansible. It has no Bastion or VPN host
 
 Setup, variables, license handling, and validation steps are in the root [README.md](../README.md).
 
-`docker-compose.yml` and `docker-compose_standalone.yml` are leftover Compose experiments. They will be retired once the Terraform/Ansible Docker path fully replaces them.
+`docker-compose.yml` and `docker-compose_standalone.yml` were leftover Compose experiments. Those files have been removed. The Docker lab uses local Terraform plus Ansible.
 
 ## Included versus optional production add-ons
 

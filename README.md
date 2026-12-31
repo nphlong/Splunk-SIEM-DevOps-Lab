@@ -428,7 +428,7 @@ Open the search-head UIs and confirm they can search the indexer cluster:
 
 ## Leftover local Docker Compose files
 
-`docker-compose.yml` and `docker-compose_standalone.yml` are leftover local Docker experiments. They are unused by the AWS EC2 lab and by the Terraform/Ansible Docker lab. They will be retired once that leftover Compose path is fully replaced by `terraform/docker` plus Ansible.
+`docker-compose.yml` and `docker-compose_standalone.yml` were leftover local Docker experiments. Those files have been removed. The Docker lab uses local Terraform plus Ansible.
 
 ## Troubleshooting
 
