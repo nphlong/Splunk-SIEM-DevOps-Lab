@@ -1,0 +1,16 @@
+# Copy to terraform.tfvars (gitignored) and replace the placeholder.
+# terraform.tfvars is ignored by git; never commit real passwords.
+# You can also export TF_VAR_splunk_admin_password instead of using terraform.tfvars.
+
+# Use the same admin password in Ansible via SPLUNK_ADMIN_PASSWORD.
+splunk_admin_password = "replace-with-a-strong-password"
+
+# Optional overrides. Defaults pin Splunk Enterprise 10.9.0.3 and the local Docker socket.
+# splunk_image   = "splunk/splunk:10.9.0.3@sha256:7a74b769f3c2c740bc2ab9a712612770cf96df3288598cae514e9497420d498c"
+# docker_host    = "unix:///var/run/docker.sock"
+# network_name   = "splunk-c1-c11"
+
+# Optional: point at a license file. Leave empty to use
+# ansible/roles/splunk_license_manager/files/splunk.lic when that file exists.
+# If the file is absent, containers continue on the trial license.
+# license_file_path = "/absolute/path/to/splunk.lic"
